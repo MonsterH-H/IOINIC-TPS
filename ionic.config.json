@@ -1,0 +1,7 @@
+{
+  "name": "Mestps",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
