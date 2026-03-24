@@ -1,0 +1,35 @@
+<ion-card class="note-card premium-card" [style.border-left]="'4px solid ' + getCategoryColor(note.category)">
+  <ion-card-header>
+    <div class="header-row">
+      <ion-badge [style.background-color]="getCategoryColor(note.category) + '15'" 
+                 [style.color]="getCategoryColor(note.category)">
+        <ion-icon [name]="getCategoryIcon(note.category)" class="cat-icon"></ion-icon>
+        {{ note.category }}
+      </ion-badge>
+      <ion-button fill="clear" color="primary" class="pin-button" (click)="togglePin.emit(note.id); $event.stopPropagation()">
+        <ion-icon [name]="note.pinned ? 'pin' : 'pin-outline'" [class.pinned]="note.pinned"></ion-icon>
+      </ion-button>
+    </div>
+    <ion-card-title (click)="edit.emit(note)">{{ note.title }}</ion-card-title>
+    <ion-card-subtitle>{{ note.updatedAt | date:'mediumDate' }}</ion-card-subtitle>
+  </ion-card-header>
+
+  <ion-card-content (click)="edit.emit(note)">
+    <p class="note-preview">{{ note.content }}</p>
+    
+    <div class="action-footer">
+      <div class="date-info">
+        <ion-icon name="time-outline"></ion-icon>
+        <span>{{ note.createdAt | date:'shortTime' }}</span>
+      </div>
+      <div class="buttons">
+        <ion-button fill="clear" color="danger" (click)="delete.emit(note.id); $event.stopPropagation()">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" color="primary" (click)="edit.emit(note); $event.stopPropagation()">
+          <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </ion-card-content>
+</ion-card>

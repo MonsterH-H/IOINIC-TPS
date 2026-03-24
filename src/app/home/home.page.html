@@ -1,20 +1,222 @@
-<ion-header [translucent]="true">
+<ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mes TP</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="refreshDashboard()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-refresher slot="fixed" (ionRefresh)="refreshDashboard($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div class="dashboard-shell">
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <ion-chip class="hero-chip" color="primary">
+          <ion-icon name="book-outline"></ion-icon>
+          <ion-label>Semestre organise</ion-label>
+        </ion-chip>
+
+        <h1>Un espace propre pour gerer les TP actuels et preparer les prochains.</h1>
+        <p>
+          Tableau de bord minimaliste, navigation rapide, suivi de progression et meteo connectee
+          en temps reel pour enrichir l application.
+        </p>
+
+        <div class="hero-actions">
+          <ion-button routerLink="/notes">Ouvrir un TP</ion-button>
+          <ion-button fill="outline" color="dark" (click)="setFilter('a-venir')">
+            Voir les futurs TP
+          </ion-button>
+        </div>
+      </div>
+
+      <ion-card class="weather-card">
+        <ion-card-content>
+          <div class="weather-card__header">
+            <div>
+              <span class="eyebrow">Meteo connectee</span>
+              <h2>{{ weather()?.city || 'Casablanca' }}</h2>
+            </div>
+            <ion-icon [name]="getWeatherIcon(weather()?.weatherCode)"></ion-icon>
+          </div>
+
+          <div *ngIf="isWeatherLoading()" class="weather-state">
+            <ion-skeleton-text animated style="width: 45%; height: 42px;"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 70%;"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 55%;"></ion-skeleton-text>
+          </div>
+
+          <div *ngIf="!isWeatherLoading() && weather() as currentWeather" class="weather-state">
+            <div class="weather-main">
+              <strong>{{ currentWeather.temperature }}&deg;</strong>
+              <span>{{ currentWeather.weatherLabel }}</span>
+            </div>
+
+            <div class="weather-metrics">
+              <div>
+                <span>Ressenti</span>
+                <strong>{{ currentWeather.apparentTemperature }}&deg;</strong>
+              </div>
+              <div>
+                <span>Vent</span>
+                <strong>{{ currentWeather.windSpeed }} km/h</strong>
+              </div>
+              <div>
+                <span>Min / Max</span>
+                <strong>{{ currentWeather.minTemperature }}&deg; / {{ currentWeather.maxTemperature }}&deg;</strong>
+              </div>
+            </div>
+
+            <p class="weather-updated">
+              Mise a jour: {{ currentWeather.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+
+          <div *ngIf="!isWeatherLoading() && weatherError()" class="weather-error">
+            <p>{{ weatherError() }}</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="metrics-grid">
+      <ion-card *ngFor="let metric of metrics()" class="metric-card">
+        <ion-card-content>
+          <div class="metric-card__icon">
+            <ion-icon [name]="metric.icon"></ion-icon>
+          </div>
+          <span class="metric-card__label">{{ metric.label }}</span>
+          <strong>{{ metric.value }}</strong>
+          <p>{{ metric.detail }}</p>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="content-grid">
+      <ion-card class="feature-card" *ngIf="featuredTp() as currentTp">
+        <ion-card-content>
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Focus</span>
+              <h2>TP prioritaire</h2>
+            </div>
+            <ion-badge color="primary">{{ getStatusLabel(currentTp.status) }}</ion-badge>
+          </div>
+
+          <div class="featured-body">
+            <div class="featured-accent" [style.background]="currentTp.accent"></div>
+            <div>
+              <h3>{{ currentTp.title }}</h3>
+              <p>{{ currentTp.description }}</p>
+              <div class="featured-meta">
+                <ion-chip *ngFor="let tag of currentTp.tags">{{ tag }}</ion-chip>
+              </div>
+              <ion-progress-bar [value]="currentTp.progress / 100"></ion-progress-bar>
+              <div class="featured-footer">
+                <span>{{ currentTp.progress }}% finalise</span>
+                <span>{{ currentTp.dueLabel }}</span>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="modules-card">
+        <ion-card-content>
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Organisation</span>
+              <h2>Blocs de travail</h2>
+            </div>
+            <ion-button fill="clear" size="small">Structuration</ion-button>
+          </div>
+
+          <div class="module-list">
+            <div *ngFor="let module of modules()" class="module-item">
+              <div class="module-item__icon" [style.background]="module.accent + '18'" [style.color]="module.accent">
+                <ion-icon [name]="module.icon"></ion-icon>
+              </div>
+              <div>
+                <strong>{{ module.name }}</strong>
+                <span>{{ module.count }} espaces relies</span>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </section>
+
+    <section class="tps-section">
+      <div class="section-heading section-heading--spaced">
+        <div>
+          <span class="eyebrow">Catalogue</span>
+          <h2>TP presents et futurs</h2>
+        </div>
+        <ion-segment [value]="activeFilter()" (ionChange)="setFilter($any($event.detail.value))">
+          <ion-segment-button value="tous">
+            <ion-label>Tous</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="en-cours">
+            <ion-label>En cours</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="a-venir">
+            <ion-label>A venir</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+      <div class="tp-grid">
+        <ion-card *ngFor="let tp of filteredTps(); trackBy: trackByTp" class="tp-card">
+          <ion-card-content>
+            <div class="tp-card__header">
+              <ion-badge [color]="tp.status === 'a-venir' ? 'warning' : tp.status === 'en-cours' ? 'primary' : 'success'">
+                {{ getStatusLabel(tp.status) }}
+              </ion-badge>
+              <span>{{ tp.duration }}</span>
+            </div>
+
+            <div class="tp-card__body">
+              <div class="tp-card__accent" [style.background]="tp.accent"></div>
+              <div>
+                <h3>{{ tp.title }}</h3>
+                <p>{{ tp.description }}</p>
+              </div>
+            </div>
+
+            <div class="tp-card__meta">
+              <span>{{ tp.module }}</span>
+              <span>{{ tp.dueLabel }}</span>
+            </div>
+
+            <ion-progress-bar [value]="tp.progress / 100"></ion-progress-bar>
+
+            <div class="tp-card__footer">
+              <div class="tag-row">
+                <ion-chip *ngFor="let tag of tp.tags | slice:0:2">{{ tag }}</ion-chip>
+              </div>
+
+              <ion-button *ngIf="canOpenTp(tp)" [routerLink]="tp.route" fill="clear">
+                Ouvrir
+                <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+              </ion-button>
+
+              <ion-button *ngIf="!canOpenTp(tp)" fill="clear" disabled>
+                Bientot
+                <ion-icon slot="end" name="time-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
   </div>
 </ion-content>

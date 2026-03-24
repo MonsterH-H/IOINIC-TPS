@@ -1,0 +1,145 @@
+.converter-hero {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 18px;
+
+  h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--app-text-secondary);
+  }
+}
+
+.converter-hero__eyebrow {
+  color: var(--app-text-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.premium-segment {
+  --background: rgba(255, 255, 255, 0.78);
+  --indicator-color: var(--ion-color-primary);
+  border-radius: 20px;
+  padding: 4px;
+
+  ion-segment-button {
+    --color: var(--app-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
+.converter-box {
+  padding: 24px 20px;
+  margin-top: 20px;
+}
+
+.unit-group {
+  .unit-item {
+    --background: transparent;
+    --padding-start: 0;
+    --min-height: 48px;
+    margin-bottom: 8px;
+
+    ion-select {
+      font-weight: 700;
+      color: var(--app-text-primary);
+    }
+  }
+}
+
+.value-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: rgba(15, 118, 110, 0.05);
+  border-radius: 18px;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--ion-color-primary);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  ion-input {
+    font-size: 28px;
+    font-weight: 800;
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+  }
+
+  .unit-symbol {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--app-text-muted);
+    text-transform: lowercase;
+  }
+
+  &.readonly {
+    background: rgba(15, 23, 42, 0.04);
+
+    ion-input {
+      color: var(--ion-color-dark);
+    }
+  }
+}
+
+.swap-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  position: relative;
+
+  .line {
+    flex: 1;
+    height: 1px;
+    background: var(--app-border);
+  }
+
+  .swap-btn {
+    --background: #fff;
+    --box-shadow: var(--shadow-sm);
+    --border-radius: 50%;
+    --padding-start: 0;
+    --padding-end: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0 10px;
+    z-index: 2;
+    border: 1px solid var(--app-border);
+
+    &:active {
+      transform: scale(0.9);
+      background: var(--ion-color-primary);
+      --color: #fff;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .converter-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

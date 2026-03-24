@@ -1,0 +1,73 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-gradient">Mes Notes</ion-title>
+    <ion-buttons slot="end">
+      <ion-badge color="primary" class="ion-margin-end">{{ filteredNotes.length }}</ion-badge>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle"
+      pullingText="Glisser pour rafraichir"
+      refreshingSpinner="crescent"
+      refreshingText="Chargement...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-content">
+    <div class="notes-hero glass-card">
+      <div>
+        <span class="notes-hero__eyebrow">Organisation</span>
+        <h1>Notes, idees et suivi de TP dans un seul espace.</h1>
+        <p>Recherche rapide, edition, epinglage et consultation propre sur mobile et desktop.</p>
+      </div>
+      <ion-button (click)="openAddNote()">Nouvelle note</ion-button>
+    </div>
+
+    <ion-searchbar
+      [(ngModel)]="searchQuery"
+      (ionInput)="filterNotes()"
+      placeholder="Rechercher une note..."
+      class="animate-fade">
+    </ion-searchbar>
+
+    <div *ngIf="filteredNotes.length === 0; else notesGrid" class="empty-state animate-scale">
+      <ion-icon name="book-outline"></ion-icon>
+      <h3>Aucune note</h3>
+      <p>Commencez a noter vos idees.</p>
+    </div>
+
+    <ng-template #notesGrid>
+      <ion-grid fixed>
+        <ion-row>
+          <ion-col
+            size="12"
+            size-md="6"
+            *ngFor="let note of filteredNotes; let i = index"
+            class="animate-fade-slide"
+            [style.animation-delay]="(i * 0.05) + 's'">
+            <app-note-item
+              [note]="note"
+              (click)="viewNote(note.id)"
+              (edit)="editNote($event)"
+              (delete)="deleteNote($event)"
+              (togglePin)="togglePin($event)">
+            </app-note-item>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ng-template>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="openAddNote()">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

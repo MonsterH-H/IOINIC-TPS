@@ -1,37 +1,234 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/palettes/dark.system.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--app-text-primary);
+  background:
+    radial-gradient(circle at top left, rgba(14, 165, 233, 0.12), transparent 28%),
+    radial-gradient(circle at top right, rgba(15, 118, 110, 0.1), transparent 20%),
+    linear-gradient(180deg, #f6fbfb 0%, #eef4f6 100%);
+}
+
+ion-app,
+ion-content,
+ion-menu,
+ion-router-outlet,
+.ion-page {
+  background: transparent;
+}
+
+ion-header ion-toolbar {
+  --background: transparent;
+  --border-style: none;
+  padding-inline: 6px;
+}
+
+ion-header::after {
+  display: none;
+}
+
+ion-title {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+ion-button {
+  --border-radius: 16px;
+  height: 46px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+ion-card {
+  overflow: hidden;
+}
+
+ion-item {
+  --background: transparent;
+  --background-hover: rgba(15, 118, 110, 0.07);
+  --background-activated: rgba(15, 118, 110, 0.12);
+  --ripple-color: rgba(15, 118, 110, 0.1);
+}
+
+ion-chip {
+  --background: rgba(15, 118, 110, 0.08);
+  --color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+ion-badge {
+  padding: 8px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+ion-segment {
+  padding: 4px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+ion-segment-button {
+  min-height: 42px;
+  --border-radius: 14px;
+  --indicator-color: #0f172a;
+  --color: var(--app-text-muted);
+  --color-checked: #ffffff;
+  font-size: 0.92rem;
+  text-transform: none;
+}
+
+ion-progress-bar {
+  border-radius: 999px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pageEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ion-page {
+  animation: pageEntrance 0.35s ease both;
+}
+
+.page-content {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+.glass-card,
+.premium-card {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 24px;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.07);
+  backdrop-filter: blur(18px);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.empty-state {
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--app-text-secondary);
+
+  ion-icon {
+    font-size: 54px;
+    color: var(--app-text-muted);
+    margin-bottom: 12px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    color: var(--app-text-primary);
+    font-size: 1.4rem;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+.animate-fade {
+  animation: fadeIn 0.3s ease both;
+}
+
+.animate-scale {
+  animation: scaleIn 0.35s ease both;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.35s ease both;
+}
+
+.animate-fade-slide {
+  animation: fadeSlideIn 0.4s ease both;
+}

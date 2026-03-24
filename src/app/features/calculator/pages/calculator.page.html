@@ -1,0 +1,76 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-gradient">Calculatrice</ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-icon slot="icon-only" name="time-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="calculator-content">
+  <div class="calculator-wrapper page-content animate-fade">
+    <div class="calculator-hero glass-card">
+      <div>
+        <span class="calculator-hero__eyebrow">Module interactif</span>
+        <h1>Calculatrice moderne</h1>
+        <p>Affichage lisible, historique recent et interface tactile plus propre.</p>
+      </div>
+      <ion-icon name="sparkles-outline"></ion-icon>
+    </div>
+
+    <div class="display-container glass-card animate-scale">
+      <div class="formula">{{ formula }}</div>
+      <div class="result">{{ display }}</div>
+    </div>
+
+    <div class="calc-grid animate-fade-slide" style="animation-delay: 0.1s">
+      <ion-button class="calc-btn btn-clear" (click)="clear()">AC</ion-button>
+      <ion-button class="calc-btn btn-action" (click)="toggleSign()">+/-</ion-button>
+      <ion-button class="calc-btn btn-action" (click)="percent()">%</ion-button>
+      <ion-button class="calc-btn btn-op" (click)="setOperator('/')">/</ion-button>
+
+      <ion-button class="calc-btn btn-number" (click)="append('7')">7</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('8')">8</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('9')">9</ion-button>
+      <ion-button class="calc-btn btn-op" (click)="setOperator('*')">x</ion-button>
+
+      <ion-button class="calc-btn btn-number" (click)="append('4')">4</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('5')">5</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('6')">6</ion-button>
+      <ion-button class="calc-btn btn-op" (click)="setOperator('-')">-</ion-button>
+
+      <ion-button class="calc-btn btn-number" (click)="append('1')">1</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('2')">2</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('3')">3</ion-button>
+      <ion-button class="calc-btn btn-op" (click)="setOperator('+')">+</ion-button>
+
+      <ion-button class="calc-btn btn-number btn-zero" (click)="append('0')">0</ion-button>
+      <ion-button class="calc-btn btn-number" (click)="append('.')">.</ion-button>
+      <ion-button class="calc-btn btn-action" (click)="deleteLast()">DEL</ion-button>
+      <ion-button class="calc-btn btn-equals" (click)="calculate()">=</ion-button>
+    </div>
+
+    <div class="history-section ion-margin-top animate-fade" style="animation-delay: 0.2s">
+      <ion-list lines="none" class="history-list glass-card">
+        <ion-item class="history-header">
+          <ion-icon name="time-outline" slot="start" color="medium"></ion-icon>
+          <ion-label>Historique recent</ion-label>
+          <ion-button fill="clear" slot="end" size="small" (click)="history = []" color="medium">
+            <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+        <div *ngIf="history.length === 0" class="ion-text-center ion-padding history-empty">
+          <p>Pas d historique</p>
+        </div>
+        <ion-item *ngFor="let item of history">
+          <ion-label>{{ item }}</ion-label>
+        </ion-item>
+      </ion-list>
+    </div>
+  </div>
+</ion-content>

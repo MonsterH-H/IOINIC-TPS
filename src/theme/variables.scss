@@ -1,2 +1,87 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+:root {
+  --app-bg: #eef4f6;
+  --app-surface: rgba(255, 255, 255, 0.82);
+  --app-surface-strong: #ffffff;
+  --app-text-primary: #0f172a;
+  --app-text-secondary: #475569;
+  --app-text-muted: #64748b;
+  --app-border: rgba(148, 163, 184, 0.18);
+
+  --bg-primary: var(--app-bg);
+  --bg-card: var(--app-surface-strong);
+  --bg-card-hover: #f8fafc;
+  --text-primary: var(--app-text-primary);
+  --text-secondary: var(--app-text-secondary);
+  --text-muted: var(--app-text-muted);
+  --divider: var(--app-border);
+  --brand-primary: #0f766e;
+  --brand-secondary: #0f172a;
+  --brand-accent: #15803d;
+  --brand-warning: #b45309;
+  --brand-danger: #b91c1c;
+  --shadow-sm: 0 10px 24px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 18px 50px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --gradient-primary: linear-gradient(135deg, #0f766e 0%, #0ea5e9 100%);
+  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.8));
+
+  --ion-font-family: 'Manrope', 'Segoe UI', sans-serif;
+  --ion-background-color: var(--app-bg);
+  --ion-text-color: var(--app-text-primary);
+
+  --ion-color-primary: #0f766e;
+  --ion-color-primary-rgb: 15, 118, 110;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #0d675f;
+  --ion-color-primary-tint: #27847d;
+
+  --ion-color-secondary: #0f172a;
+  --ion-color-secondary-rgb: 15, 23, 42;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-shade: #0d1425;
+  --ion-color-secondary-tint: #273045;
+
+  --ion-color-success: #15803d;
+  --ion-color-success-rgb: 21, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-shade: #126f35;
+  --ion-color-success-tint: #2c8d50;
+
+  --ion-color-warning: #b45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-shade: #9e4908;
+  --ion-color-warning-tint: #bc6422;
+
+  --ion-color-danger: #b91c1c;
+  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #a31919;
+  --ion-color-danger-tint: #c13232;
+
+  --ion-color-dark: #0f172a;
+  --ion-color-dark-rgb: 15, 23, 42;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-shade: #0d1425;
+  --ion-color-dark-tint: #273045;
+
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-shade: #58667a;
+  --ion-color-medium-tint: #748297;
+
+  --ion-color-light: #f8fafc;
+  --ion-color-light-rgb: 248, 250, 252;
+  --ion-color-light-contrast: #0f172a;
+  --ion-color-light-shade: #dadee0;
+  --ion-color-light-tint: #f9fbfc;
+
+  --ion-card-background: var(--app-surface-strong);
+  --ion-item-background: transparent;
+  --ion-toolbar-background: transparent;
+}

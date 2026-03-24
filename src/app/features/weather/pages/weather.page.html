@@ -1,0 +1,164 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Meteo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="refresh()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-content weather-page">
+    <div class="weather-hero glass-card">
+      <div>
+        <span class="weather-hero__eyebrow">Module premium</span>
+        <h1>Meteo dynamique par ville, historique journalier et tendance visuelle.</h1>
+        <p>Recherche de villes, historique recent, variations par jour et lecture claire des prochaines tendances.</p>
+      </div>
+      <ion-badge color="primary">Open-Meteo</ion-badge>
+    </div>
+
+    <div class="search-panel glass-card">
+      <ion-searchbar
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        (ionInput)="searchCity()"
+        placeholder="Rechercher une ville...">
+      </ion-searchbar>
+
+      <div class="recent-row" *ngIf="recentCities().length">
+        <span>Recent</span>
+        <div class="chip-row">
+          <ion-chip *ngFor="let city of recentCities()" (click)="selectCity(city)">
+            {{ city.name }}
+          </ion-chip>
+        </div>
+      </div>
+
+      <ion-list *ngIf="searchResults().length" lines="none" class="results-list">
+        <ion-item *ngFor="let city of searchResults()" button detail="false" (click)="selectCity(city)">
+          <ion-icon slot="start" name="location-outline"></ion-icon>
+          <ion-label>
+            <strong>{{ city.name }}</strong>
+            <p>{{ city.admin1 || city.country }}, {{ city.country }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </div>
+
+    <div *ngIf="error()" class="error-box">
+      {{ error() }}
+    </div>
+
+    <ng-container *ngIf="dashboard() as weatherDashboard">
+      <div class="weather-top-grid">
+        <ion-card class="summary-card">
+          <ion-card-content>
+            <div class="summary-head">
+              <div>
+                <span class="eyebrow">Ville active</span>
+                <h2>{{ weatherDashboard.city.name }}</h2>
+                <p>{{ weatherDashboard.city.admin1 || weatherDashboard.city.country }}, {{ weatherDashboard.city.country }}</p>
+              </div>
+              <ion-icon name="cloudy-night-outline"></ion-icon>
+            </div>
+
+            <div class="summary-main">
+              <strong>{{ weatherDashboard.current.temperature }}&deg;</strong>
+              <div>
+                <span>{{ weatherDashboard.current.weatherLabel }}</span>
+                <p>Mise a jour {{ weatherDashboard.current.updatedAt | date:'dd/MM HH:mm' }}</p>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div *ngFor="let metric of weatherDashboard.metrics" class="metric-tile">
+                <span>{{ metric.label }}</span>
+                <strong>{{ metric.value }}</strong>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="trend-card">
+          <ion-card-content>
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">Tendance</span>
+                <h2>Historique + prevision</h2>
+              </div>
+              <ion-chip color="primary">{{ variationSummary() }}</ion-chip>
+            </div>
+
+            <div class="chart-shell" *ngIf="chartPoints()">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polyline [attr.points]="chartPoints()" />
+              </svg>
+            </div>
+
+            <div class="legend-row">
+              <span><i class="legend-dot history"></i> Historique</span>
+              <span><i class="legend-dot forecast"></i> Prevision</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <div class="weather-sections">
+        <ion-card class="history-card">
+          <ion-card-content>
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">Historique</span>
+                <h2>7 derniers jours</h2>
+              </div>
+            </div>
+
+            <div class="day-list">
+              <div *ngFor="let day of weatherDashboard.history; trackBy: trackByDate" class="day-row">
+                <div>
+                  <strong>{{ day.label }}</strong>
+                  <span>{{ day.precipitation }} mm</span>
+                </div>
+                <div class="temps">
+                  <span>{{ day.min }}&deg;</span>
+                  <strong>{{ day.average }}&deg;</strong>
+                  <span>{{ day.max }}&deg;</span>
+                </div>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card class="forecast-card">
+          <ion-card-content>
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">Prevision</span>
+                <h2>7 prochains jours</h2>
+              </div>
+            </div>
+
+            <div class="forecast-grid">
+              <div *ngFor="let day of weatherDashboard.forecast; trackBy: trackByDate" class="forecast-item">
+                <span>{{ day.label }}</span>
+                <strong>{{ day.average }}&deg;</strong>
+                <p>{{ day.weatherLabel }}</p>
+                <small>{{ day.min }}&deg; / {{ day.max }}&deg;</small>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </ng-container>
+  </div>
+</ion-content>

@@ -1,0 +1,73 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-gradient">Convertisseur</ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-icon slot="icon-only" name="swap-vertical-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-content animate-fade">
+    <div class="converter-hero glass-card">
+      <div>
+        <span class="converter-hero__eyebrow">Conversion</span>
+        <h1>Conversions rapides et lisibles</h1>
+        <p>Selection du type, permutation des unites et resultat instantane.</p>
+      </div>
+      <ion-button fill="clear" (click)="swapUnits()">
+        <ion-icon slot="icon-only" name="swap-vertical-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <ion-segment [(ngModel)]="selectedType" (ionChange)="onTypeChange()" scrollable class="premium-segment ion-margin-bottom">
+      <ion-segment-button *ngFor="let type of types" [value]="type">
+        <ion-icon [name]="getTypeIcon(type)"></ion-icon>
+        <ion-label>{{ type }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div class="converter-box glass-card animate-scale">
+      <div class="unit-group">
+        <ion-item lines="none" class="unit-item">
+          <ion-icon [name]="getTypeIcon(selectedType)" slot="start" color="primary"></ion-icon>
+          <ion-select [(ngModel)]="fromUnit" (ionChange)="updateConversion('from')" label="Unite" label-placement="floating">
+            <ion-select-option *ngFor="let u of units" [value]="u">{{ u.label }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div class="value-input">
+          <ion-input type="number" [(ngModel)]="fromValue" (ionInput)="updateConversion('from')" inputmode="decimal"></ion-input>
+          <span class="unit-symbol">{{ fromUnit?.name }}</span>
+        </div>
+      </div>
+
+      <div class="swap-divider">
+        <div class="line"></div>
+        <ion-button fill="clear" (click)="swapUnits()" class="swap-btn">
+          <ion-icon name="swap-vertical-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <div class="line"></div>
+      </div>
+
+      <div class="unit-group">
+        <ion-item lines="none" class="unit-item">
+          <ion-icon [name]="getTypeIcon(selectedType)" slot="start" color="secondary"></ion-icon>
+          <ion-select [(ngModel)]="toUnit" (ionChange)="updateConversion('from')" label="Unite" label-placement="floating">
+            <ion-select-option *ngFor="let u of units" [value]="u">{{ u.label }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div class="value-input readonly">
+          <ion-input type="number" [(ngModel)]="toValue" (ionInput)="updateConversion('to')" inputmode="decimal"></ion-input>
+          <span class="unit-symbol">{{ toUnit?.name }}</span>
+        </div>
+      </div>
+    </div>
+
+    <app-conversion-result [text]="getResultText()"></app-conversion-result>
+  </div>
+</ion-content>

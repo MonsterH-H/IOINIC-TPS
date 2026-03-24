@@ -1,0 +1,58 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/notes" color="primary"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Details de la note</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="primary">
+        <ion-icon slot="icon-only" name="share-social-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div *ngIf="note" class="page-content animate-fade">
+    <div class="details-container glass-card">
+      <div class="category-chip ion-margin-bottom">
+        <ion-badge [style.background-color]="getCategoryColor(note.category) + '15'" [style.color]="getCategoryColor(note.category)">
+          <ion-icon [name]="getCategoryIcon(note.category)"></ion-icon>
+          {{ note.category }}
+        </ion-badge>
+
+        <div class="time-info">
+          <ion-icon name="time-outline"></ion-icon>
+          <span>Cree le {{ note.createdAt | date:'longDate' }}</span>
+        </div>
+      </div>
+
+      <h1 class="note-title">{{ note.title }}</h1>
+
+      <div class="note-content">
+        <p>{{ note.content }}</p>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar class="ion-padding-horizontal">
+    <ion-grid>
+      <ion-row>
+        <ion-col>
+          <ion-button expand="block" fill="outline" color="danger">
+            <ion-icon name="trash-outline" slot="start"></ion-icon>
+            Supprimer
+          </ion-button>
+        </ion-col>
+        <ion-col>
+          <ion-button expand="block" color="primary">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Modifier
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-toolbar>
+</ion-footer>

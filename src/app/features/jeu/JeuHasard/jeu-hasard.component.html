@@ -1,0 +1,96 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Jeu du Hasard</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-content">
+    <div class="game-hero glass-card">
+      <div>
+        <span class="game-hero__eyebrow">Mini jeu</span>
+        <h1>Devinez le nombre</h1>
+        <p>Trouvez le nombre secret entre 1 et 100 avec un suivi clair de vos essais.</p>
+      </div>
+      <ion-button fill="outline" color="dark" (click)="nouvellePartie()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Reinitialiser
+      </ion-button>
+    </div>
+
+    <div class="game-container animate-fade">
+      <div class="game-header">
+        <h2>Essai en cours</h2>
+        <p>Trouvez le nombre secret entre 1 et 100</p>
+      </div>
+
+      <div class="tentatives-container glass-card">
+        <div class="tentatives-row">
+          <span>Tentatives restantes</span>
+          <strong [class.is-alert]="tentativesRestantes <= 2">{{ tentativesRestantes }}/{{ tentativesMax }}</strong>
+        </div>
+
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="getPourcentageTentatives()"
+            [class.bg-success]="tentativesRestantes > 2"
+            [class.bg-warning]="tentativesRestantes === 2"
+            [class.bg-danger]="tentativesRestantes <= 1">
+          </div>
+        </div>
+      </div>
+
+      <div class="saisie-container">
+        <ion-item class="premium-input" lines="none">
+          <ion-input
+            type="number"
+            [(ngModel)]="nombreSaisi"
+            placeholder="Ex: 42"
+            [disabled]="partieTerminee"
+            (keyup.enter)="verifierNombre()"
+            label="Votre nombre"
+            labelPlacement="floating">
+          </ion-input>
+        </ion-item>
+
+        <ion-button expand="block" (click)="verifierNombre()" [disabled]="partieTerminee" class="ion-margin-top action-btn">
+          Valider l essai
+        </ion-button>
+      </div>
+
+      <div class="message-container" *ngIf="message">
+        <div
+          class="message-box animate-scale"
+          [class.success]="message.includes('Bravo')"
+          [class.error]="message.includes('Perdu')"
+          [class.warning]="message.includes('haut') || message.includes('bas')">
+          {{ message }}
+        </div>
+      </div>
+
+      <div class="historique-container" *ngIf="historique.length > 0">
+        <h3 class="section-title">Historique</h3>
+        <div class="historique-grid">
+          <div
+            *ngFor="let essai of historique; let i = index"
+            class="historique-item animate-slide-right"
+            [class.haut]="essai > nombreSecret"
+            [class.bas]="essai < nombreSecret">
+            <span class="step-num">#{{ i + 1 }}</span>
+            <span class="val">{{ essai }}</span>
+            <span class="indicator">{{ essai > nombreSecret ? 'Haut' : 'Bas' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="indice-box animate-fade" *ngIf="!partieTerminee">
+        <ion-icon name="bulb-outline"></ion-icon>
+        Le nombre secret est <strong>{{ nombreSecret % 2 === 0 ? 'pair' : 'impair' }}</strong>
+      </div>
+    </div>
+  </div>
+</ion-content>

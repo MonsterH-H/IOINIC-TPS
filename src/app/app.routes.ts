@@ -2,12 +2,42 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+    path: '',
+    loadComponent: () => import('./layouts/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
+    children: [
+      {
+        path: 'home',
+        loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+      },
+      {
+        path: 'notes',
+        loadChildren: () => import('./features/notes/notes.routes').then(m => m.NOTES_ROUTES)
+      },
+      {
+        path: 'calculator',
+        loadChildren: () => import('./features/calculator/calculator.routes').then(m => m.CALCULATOR_ROUTES)
+      },
+      {
+        path: 'converter',
+        loadChildren: () => import('./features/converter/converter.routes').then(m => m.CONVERTER_ROUTES)
+      },
+      {
+        path: 'jeu',
+        loadChildren: () => import('./features/jeu/jeu.routes').then(m => m.JEU_ROUTES)
+      },
+      {
+        path: 'weather',
+        loadChildren: () => import('./features/weather/weather.routes').then(m => m.WEATHER_ROUTES)
+      },
+      {
+        path: '',
+        redirectTo: 'home',
+        pathMatch: 'full',
+      },
+    ]
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-  },
+    path: '**',
+    redirectTo: 'home'
+  }
 ];

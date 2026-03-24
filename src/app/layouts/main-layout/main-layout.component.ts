@@ -1,0 +1,62 @@
+import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
+import { IonicModule } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  book,
+  bookOutline,
+  calculator,
+  calculatorOutline,
+  cloudyNightOutline,
+  dice,
+  diceOutline,
+  home,
+  homeOutline,
+  rainy,
+  rainyOutline,
+  swapHorizontal,
+  swapHorizontalOutline,
+} from 'ionicons/icons';
+
+@Component({
+  selector: 'app-main-layout',
+  standalone: true,
+  imports: [CommonModule, RouterModule, IonicModule],
+  templateUrl: './main-layout.component.html',
+  styleUrls: ['./main-layout.component.scss'],
+})
+export class MainLayoutComponent {
+  private readonly router = inject(Router);
+
+  readonly appPages = [
+    { title: 'Accueil', url: '/home', icon: 'home' },
+    { title: 'Notes', url: '/notes', icon: 'book' },
+    { title: 'Calculatrice', url: '/calculator', icon: 'calculator' },
+    { title: 'Convertisseur', url: '/converter', icon: 'swap-horizontal' },
+    { title: 'Jeu Hasard', url: '/jeu', icon: 'dice' },
+    { title: 'Meteo', url: '/weather', icon: 'rainy' },
+  ];
+
+  constructor() {
+    addIcons({
+      book,
+      bookOutline,
+      calculator,
+      calculatorOutline,
+      cloudyNightOutline,
+      dice,
+      diceOutline,
+      home,
+      homeOutline,
+      rainy,
+      rainyOutline,
+      swapHorizontal,
+      swapHorizontalOutline,
+    });
+  }
+
+  isActive(url: string): boolean {
+    return this.router.url.startsWith(url);
+  }
+}
