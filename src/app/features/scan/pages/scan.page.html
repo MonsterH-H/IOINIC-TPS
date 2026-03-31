@@ -1,0 +1,171 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Scan intelligent</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" [disabled]="loading()" (click)="analyze()">
+        <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-content scan-page">
+    <div class="scan-hero glass-card">
+      <div>
+        <span class="eyebrow">TP IA documentaire</span>
+        <h1>Camera, OCR Mistral et redaction automatique.</h1>
+        <p>
+          Prends une photo d une facture ou d un objet, lance l OCR puis genere une fiche redigee
+          en francais avec synthese, elements extraits et description finale.
+        </p>
+      </div>
+      <ion-badge color="warning">Mistral OCR + Vision</ion-badge>
+    </div>
+
+    <div class="scan-grid">
+      <ion-card class="control-card">
+        <ion-card-content>
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Configuration</span>
+              <h2>Entree du scan</h2>
+            </div>
+            <ion-icon name="camera-outline"></ion-icon>
+          </div>
+
+          <ion-item lines="none" class="field-item">
+            <ion-label position="stacked">Cle API Mistral</ion-label>
+            <ion-input
+              type="password"
+              placeholder="mst_..."
+              [value]="apiKey()"
+              (ionInput)="onApiKeyChange($any($event.target).value)">
+              <ion-icon slot="start" name="key-outline"></ion-icon>
+            </ion-input>
+          </ion-item>
+
+          <div class="hint-box">
+            Cette cle est stockee localement pour le TP. Pour un vrai projet, passe par un backend
+            au lieu d exposer la cle dans le client.
+          </div>
+
+          <div class="segment-block">
+            <span class="field-label">Type d analyse</span>
+            <ion-segment [value]="scanKind()" (ionChange)="onKindChange($event.detail.value)">
+              <ion-segment-button value="facture">
+                <ion-label>Facture</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="objet">
+                <ion-label>Objet</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+          </div>
+
+          <label class="upload-box" for="scan-file">
+            <ion-icon [name]="scanKind() === 'facture' ? 'receipt-outline' : 'camera-outline'"></ion-icon>
+            <strong>{{ selectedFile()?.name || 'Choisir une image ou ouvrir la camera' }}</strong>
+            <span>JPG, PNG, WEBP. Sur mobile, le bouton peut ouvrir la camera arriere.</span>
+          </label>
+          <input
+            id="scan-file"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            (change)="onFileSelected($event)" />
+
+          <ion-item lines="none" class="field-item">
+            <ion-label position="stacked">Consignes supplementaires</ion-label>
+            <ion-textarea
+              rows="5"
+              autoGrow="true"
+              placeholder="Exemple: genere une redaction plus academique ou ajoute une liste des elements detectes."
+              [value]="extraInstructions()"
+              (ionInput)="onExtraInstructionsChange($any($event.target).value)">
+            </ion-textarea>
+          </ion-item>
+
+          <div class="action-row">
+            <ion-button expand="block" [disabled]="!canAnalyze()" (click)="analyze()">
+              <ion-icon slot="start" name="sparkles-outline"></ion-icon>
+              Lancer OCR + generation
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="preview-card">
+        <ion-card-content>
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Apercu</span>
+              <h2>Image source</h2>
+            </div>
+            <ion-icon name="eye-outline"></ion-icon>
+          </div>
+
+          <div *ngIf="previewUrl(); else emptyPreview" class="preview-shell">
+            <img [src]="previewUrl()" alt="Apercu du document ou de l objet scanne" />
+          </div>
+
+          <ng-template #emptyPreview>
+            <div class="empty-state">
+              Ajoute une photo de facture ou d objet pour commencer.
+            </div>
+          </ng-template>
+
+          <div class="status-row">
+            <ion-chip color="light">{{ loadingStep() }}</ion-chip>
+            <ion-chip *ngIf="lastModels() as models" color="light">
+              OCR: {{ models.ocr }} | Gen: {{ models.generation }}
+            </ion-chip>
+          </div>
+
+          <div *ngIf="loading()" class="loading-box">
+            <ion-spinner name="crescent"></ion-spinner>
+            <span>Traitement Mistral en cours...</span>
+          </div>
+
+          <div *ngIf="error()" class="error-box">
+            {{ error() }}
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="results-grid">
+      <ion-card class="result-card">
+        <ion-card-content>
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">OCR</span>
+              <h2>Texte extrait</h2>
+            </div>
+            <ion-icon name="scan-outline"></ion-icon>
+          </div>
+
+          <pre>{{ ocrText() || 'Le texte OCR apparaitra ici apres analyse.' }}</pre>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="result-card">
+        <ion-card-content>
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Redaction</span>
+              <h2>Document genere</h2>
+            </div>
+            <ion-icon name="document-text-outline"></ion-icon>
+          </div>
+
+          <div class="generated-text">
+            {{ generatedDocument() || 'La fiche redigee par Mistral apparaitra ici.' }}
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

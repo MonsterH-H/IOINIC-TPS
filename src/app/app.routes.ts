@@ -30,6 +30,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/weather/weather.routes').then(m => m.WEATHER_ROUTES)
       },
       {
+        path: 'scan',
+        loadChildren: () => import('./features/scan/scan.routes').then(m => m.SCAN_ROUTES)
+      },
+      {
         path: '',
         redirectTo: 'home',
         pathMatch: 'full',

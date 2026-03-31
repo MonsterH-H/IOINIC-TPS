@@ -9,6 +9,8 @@ import {
   calculator,
   calculatorOutline,
   cloudyNightOutline,
+  documentText,
+  documentTextOutline,
   dice,
   diceOutline,
   home,
@@ -36,6 +38,7 @@ export class MainLayoutComponent {
     { title: 'Convertisseur', url: '/converter', icon: 'swap-horizontal' },
     { title: 'Jeu Hasard', url: '/jeu', icon: 'dice' },
     { title: 'Meteo', url: '/weather', icon: 'rainy' },
+    { title: 'Scan IA', url: '/scan', icon: 'document-text' },
   ];
 
   constructor() {
@@ -45,6 +48,8 @@ export class MainLayoutComponent {
       calculator,
       calculatorOutline,
       cloudyNightOutline,
+      documentText,
+      documentTextOutline,
       dice,
       diceOutline,
       home,

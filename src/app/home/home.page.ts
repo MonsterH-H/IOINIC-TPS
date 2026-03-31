@@ -110,6 +110,19 @@ export class HomePage {
       accent: '#0891b2',
     },
     {
+      id: 'scan',
+      title: 'Scan intelligent',
+      module: 'Vision + OCR + LLM',
+      description: 'Capture camera ou import image, OCR Mistral et redaction automatique pour facture ou objet.',
+      route: '/scan',
+      status: 'disponible',
+      progress: 100,
+      dueLabel: 'Pret pour demo IA',
+      duration: 'TP avance',
+      tags: ['Camera', 'OCR', 'Mistral'],
+      accent: '#c2410c',
+    },
+    {
       id: 'api',
       title: 'TP API distante',
       module: 'Integration reseau',
@@ -136,10 +149,10 @@ export class HomePage {
   ]);
 
   readonly modules = signal<ModuleSummary[]>([
-    { name: 'Ionic UI', count: 5, icon: 'partly-sunny-outline', accent: '#0f766e' },
-    { name: 'Services', count: 3, icon: 'water-outline', accent: '#1d4ed8' },
-    { name: 'Architecture', count: 3, icon: 'compass-outline', accent: '#7c3aed' },
-    { name: 'Composants', count: 5, icon: 'construct-outline', accent: '#ea580c' },
+    { name: 'Ionic UI', count: 6, icon: 'partly-sunny-outline', accent: '#0f766e' },
+    { name: 'Services', count: 4, icon: 'water-outline', accent: '#1d4ed8' },
+    { name: 'Architecture', count: 4, icon: 'compass-outline', accent: '#7c3aed' },
+    { name: 'Composants', count: 6, icon: 'construct-outline', accent: '#ea580c' },
   ]);
 
   readonly metrics = computed<DashboardMetric[]>(() => {
