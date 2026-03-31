@@ -15,6 +15,8 @@ import {
   diceOutline,
   home,
   homeOutline,
+  images,
+  imagesOutline,
   rainy,
   rainyOutline,
   swapHorizontal,
@@ -39,6 +41,7 @@ export class MainLayoutComponent {
     { title: 'Jeu Hasard', url: '/jeu', icon: 'dice' },
     { title: 'Meteo', url: '/weather', icon: 'rainy' },
     { title: 'Scan IA', url: '/scan', icon: 'document-text' },
+    { title: 'Mediatheque', url: '/media-capture', icon: 'images' },
   ];
 
   constructor() {
@@ -54,6 +57,8 @@ export class MainLayoutComponent {
       diceOutline,
       home,
       homeOutline,
+      images,
+      imagesOutline,
       rainy,
       rainyOutline,
       swapHorizontal,

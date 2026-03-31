@@ -5,6 +5,9 @@
     </ion-buttons>
     <ion-title>Scan intelligent</ion-title>
     <ion-buttons slot="end">
+      <ion-button fill="clear" [disabled]="loading()" (click)="exportPdf()">
+        <ion-icon slot="icon-only" name="print-outline"></ion-icon>
+      </ion-button>
       <ion-button fill="clear" [disabled]="loading()" (click)="analyze()">
         <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
       </ion-button>
@@ -17,13 +20,14 @@
     <div class="scan-hero glass-card">
       <div>
         <span class="eyebrow">TP IA documentaire</span>
-        <h1>Camera, OCR Mistral et redaction automatique.</h1>
+        <h1>Image ou video capturee, analyse Hugging Face et rendu concret.</h1>
         <p>
-          Prends une photo d une facture ou d un objet, lance l OCR puis genere une fiche redigee
-          en francais avec synthese, elements extraits et description finale.
+          Charge une image ou capture une video courte d une facture, d un objet ou d une scene.
+          L application prepare un apercu, analyse le contenu et genere un document de TP propre et
+          exploitable en francais.
         </p>
       </div>
-      <ion-badge color="warning">Mistral OCR + Vision</ion-badge>
+      <ion-badge color="warning">Hugging Face Vision</ion-badge>
     </div>
 
     <div class="scan-grid">
@@ -38,10 +42,10 @@
           </div>
 
           <ion-item lines="none" class="field-item">
-            <ion-label position="stacked">Cle API Mistral</ion-label>
+            <ion-label position="stacked">Cle API Hugging Face</ion-label>
             <ion-input
               type="password"
-              placeholder="mst_..."
+              placeholder="hf_..."
               [value]="apiKey()"
               (ionInput)="onApiKeyChange($any($event.target).value)">
               <ion-icon slot="start" name="key-outline"></ion-icon>
@@ -49,8 +53,20 @@
           </ion-item>
 
           <div class="hint-box">
-            Cette cle est stockee localement pour le TP. Pour un vrai projet, passe par un backend
-            au lieu d exposer la cle dans le client.
+            Cette cle Hugging Face est stockee localement pour le TP. Pour un vrai projet, passe par
+            un backend au lieu d exposer la cle dans le client.
+          </div>
+
+          <div class="segment-block">
+            <span class="field-label">Support a traiter</span>
+            <ion-segment [value]="mediaKind()" (ionChange)="onMediaKindChange($event.detail.value)">
+              <ion-segment-button value="image">
+                <ion-label>Image</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="video">
+                <ion-label>Video</ion-label>
+              </ion-segment-button>
+            </ion-segment>
           </div>
 
           <div class="segment-block">
@@ -66,14 +82,33 @@
           </div>
 
           <label class="upload-box" for="scan-file">
-            <ion-icon [name]="scanKind() === 'facture' ? 'receipt-outline' : 'camera-outline'"></ion-icon>
-            <strong>{{ selectedFile()?.name || 'Choisir une image ou ouvrir la camera' }}</strong>
-            <span>JPG, PNG, WEBP. Sur mobile, le bouton peut ouvrir la camera arriere.</span>
+            <ion-icon
+              [name]="
+                mediaKind() === 'video'
+                  ? 'film-outline'
+                  : scanKind() === 'facture'
+                    ? 'receipt-outline'
+                    : 'camera-outline'
+              "></ion-icon>
+            <strong>
+              {{
+                selectedFile()?.name ||
+                  (mediaKind() === 'video'
+                    ? 'Choisir une video ou ouvrir la camera'
+                    : 'Choisir une image ou ouvrir la camera')
+              }}
+            </strong>
+            <span *ngIf="mediaKind() === 'image'">
+              JPG, PNG, WEBP. Sur mobile, le bouton peut ouvrir la camera arriere.
+            </span>
+            <span *ngIf="mediaKind() === 'video'">
+              MP4, MOV, WEBM. Idealement une video courte et nette pour extraire plusieurs frames.
+            </span>
           </label>
           <input
             id="scan-file"
             type="file"
-            accept="image/*"
+            [accept]="mediaKind() === 'video' ? 'video/*' : 'image/*'"
             capture="environment"
             (change)="onFileSelected($event)" />
 
@@ -82,7 +117,11 @@
             <ion-textarea
               rows="5"
               autoGrow="true"
-              placeholder="Exemple: genere une redaction plus academique ou ajoute une liste des elements detectes."
+              [placeholder]="
+                mediaKind() === 'video'
+                  ? 'Exemple: decris l evolution de la scene, note les moments importants et fais une conclusion de TP.'
+                  : 'Exemple: genere une redaction plus academique ou ajoute une liste des elements detectes.'
+              "
               [value]="extraInstructions()"
               (ionInput)="onExtraInstructionsChange($any($event.target).value)">
             </ion-textarea>
@@ -91,7 +130,16 @@
           <div class="action-row">
             <ion-button expand="block" [disabled]="!canAnalyze()" (click)="analyze()">
               <ion-icon slot="start" name="sparkles-outline"></ion-icon>
-              Lancer OCR + generation
+              {{ mediaKind() === 'video' ? 'Lancer analyse video' : 'Lancer OCR + generation' }}
+            </ion-button>
+            <ion-button
+              expand="block"
+              fill="outline"
+              color="medium"
+              [disabled]="loading() || (!generatedDocument() && !ocrText())"
+              (click)="exportPdf()">
+              <ion-icon slot="start" name="download-outline"></ion-icon>
+              Exporter PDF
             </ion-button>
           </div>
         </ion-card-content>
@@ -102,18 +150,31 @@
           <div class="section-head">
             <div>
               <span class="eyebrow">Apercu</span>
-              <h2>Image source</h2>
+              <h2>{{ mediaKind() === 'video' ? 'Video source' : 'Image source' }}</h2>
             </div>
             <ion-icon name="eye-outline"></ion-icon>
           </div>
 
           <div *ngIf="previewUrl(); else emptyPreview" class="preview-shell">
-            <img [src]="previewUrl()" alt="Apercu du document ou de l objet scanne" />
+            <img
+              *ngIf="mediaKind() === 'image'"
+              [src]="previewUrl()"
+              alt="Apercu du document ou de l objet scanne" />
+            <video
+              *ngIf="mediaKind() === 'video'"
+              [src]="previewUrl()"
+              controls
+              playsinline
+              preload="metadata"></video>
           </div>
 
           <ng-template #emptyPreview>
             <div class="empty-state">
-              Ajoute une photo de facture ou d objet pour commencer.
+              {{
+                mediaKind() === 'video'
+                  ? 'Ajoute une video de demonstration, de document ou d objet pour commencer.'
+                  : 'Ajoute une photo de facture ou d objet pour commencer.'
+              }}
             </div>
           </ng-template>
 
@@ -126,7 +187,13 @@
 
           <div *ngIf="loading()" class="loading-box">
             <ion-spinner name="crescent"></ion-spinner>
-            <span>Traitement Mistral en cours...</span>
+            <span>
+              {{
+                mediaKind() === 'video'
+                  ? 'Extraction des frames et traitement Hugging Face en cours...'
+                  : 'Traitement Hugging Face en cours...'
+              }}
+            </span>
           </div>
 
           <div *ngIf="error()" class="error-box">
@@ -141,13 +208,20 @@
         <ion-card-content>
           <div class="section-head">
             <div>
-              <span class="eyebrow">OCR</span>
-              <h2>Texte extrait</h2>
+              <span class="eyebrow">{{ mediaKind() === 'video' ? 'Frames' : 'OCR' }}</span>
+              <h2>{{ mediaKind() === 'video' ? 'Observations extraites' : 'Texte extrait' }}</h2>
             </div>
             <ion-icon name="scan-outline"></ion-icon>
           </div>
 
-          <pre>{{ ocrText() || 'Le texte OCR apparaitra ici apres analyse.' }}</pre>
+          <pre>
+            {{
+              ocrText() ||
+                (mediaKind() === 'video'
+                  ? 'Les observations des images extraites de la video apparaitront ici apres analyse.'
+                  : 'Le texte OCR apparaitra ici apres analyse.')
+            }}
+          </pre>
         </ion-card-content>
       </ion-card>
 
@@ -162,7 +236,7 @@
           </div>
 
           <div class="generated-text">
-            {{ generatedDocument() || 'La fiche redigee par Mistral apparaitra ici.' }}
+            {{ generatedDocument() || 'La fiche redigee par Hugging Face apparaitra ici.' }}
           </div>
         </ion-card-content>
       </ion-card>

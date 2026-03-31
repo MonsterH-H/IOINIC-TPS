@@ -34,6 +34,13 @@ export const routes: Routes = [
         loadChildren: () => import('./features/scan/scan.routes').then(m => m.SCAN_ROUTES)
       },
       {
+        path: 'media-capture',
+        loadChildren: () =>
+          import('./features/media-capture/media-capture.routes').then(
+            (m) => m.MEDIA_CAPTURE_ROUTES,
+          ),
+      },
+      {
         path: '',
         redirectTo: 'home',
         pathMatch: 'full',

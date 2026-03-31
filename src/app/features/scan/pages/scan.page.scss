@@ -138,7 +138,8 @@ input[type='file'] {
   border-radius: 22px;
   background: rgba(15, 23, 42, 0.05);
 
-  img {
+  img,
+  video {
     display: block;
     width: 100%;
     max-height: 420px;
@@ -150,6 +151,15 @@ input[type='file'] {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
+}
+
+.action-row {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.action-row ion-button {
+  flex: 1 1 220px;
 }
 
 .loading-box,

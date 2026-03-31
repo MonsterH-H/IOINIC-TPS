@@ -1,0 +1,113 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mediatheque TP</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-content media-page">
+    <div class="media-hero glass-card">
+      <div>
+        <span class="eyebrow">TP capture multimedia</span>
+        <h1>Capturer, importer et afficher images et videos.</h1>
+        <p>
+          Ce module separe te permet de recuperer des images ou des videos, puis de les afficher
+          proprement dans une galerie locale pour le TP.
+        </p>
+      </div>
+      <ion-badge color="tertiary">{{ items().length }} media{{ items().length > 1 ? 's' : '' }}</ion-badge>
+    </div>
+
+    <ion-card class="control-card">
+      <ion-card-content>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Import</span>
+            <h2>Ajouter des captures</h2>
+          </div>
+          <ion-icon name="images-outline"></ion-icon>
+        </div>
+
+        <div class="upload-grid">
+          <label class="upload-box" for="gallery-image">
+            <ion-icon name="camera-outline"></ion-icon>
+            <strong>Ajouter une image</strong>
+            <span>Photo prise depuis le mobile ou image importee depuis l appareil.</span>
+          </label>
+          <input
+            id="gallery-image"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            (change)="onFilesSelected($event)" />
+
+          <label class="upload-box" for="gallery-video">
+            <ion-icon name="videocam-outline"></ion-icon>
+            <strong>Ajouter une video</strong>
+            <span>Video prise depuis le mobile ou video importee pour affichage local.</span>
+          </label>
+          <input
+            id="gallery-video"
+            type="file"
+            accept="video/*"
+            capture="environment"
+            (change)="onFilesSelected($event)" />
+
+          <label class="upload-box full-width" for="gallery-mixed">
+            <ion-icon name="folder-open-outline"></ion-icon>
+            <strong>Importer plusieurs medias</strong>
+            <span>Selection multiple d images et de videos pour remplir rapidement la galerie.</span>
+          </label>
+          <input
+            id="gallery-mixed"
+            type="file"
+            accept="image/*,video/*"
+            multiple
+            (change)="onFilesSelected($event)" />
+        </div>
+
+        <div *ngIf="saving()" class="info-box">Enregistrement local des medias en cours...</div>
+        <div *ngIf="error()" class="error-box">{{ error() }}</div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="media-grid" *ngIf="items().length; else emptyState">
+      <ion-card class="media-card" *ngFor="let item of items(); trackBy: trackById">
+        <ion-card-content>
+          <div class="media-card-head">
+            <div>
+              <span class="eyebrow">{{ item.kind === 'video' ? 'Video' : 'Image' }}</span>
+              <h3>{{ item.name }}</h3>
+            </div>
+            <ion-button fill="clear" color="danger" (click)="removeItem(item.id)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+
+          <div class="media-shell">
+            <img *ngIf="item.kind === 'image'" [src]="item.previewUrl" [alt]="item.name" />
+            <video *ngIf="item.kind === 'video'" [src]="item.previewUrl" controls playsinline preload="metadata"></video>
+          </div>
+
+          <div class="meta-row">
+            <ion-badge color="light">{{ item.sizeLabel }}</ion-badge>
+            <ion-badge color="light">{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}</ion-badge>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ng-template #emptyState>
+      <ion-card class="control-card">
+        <ion-card-content>
+          <div class="empty-state">
+            Ajoute une image ou une video pour voir la galerie du nouveau module.
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </ng-template>
+  </div>
+</ion-content>
