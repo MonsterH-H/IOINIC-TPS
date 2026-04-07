@@ -1,0 +1,133 @@
+<ion-header translucent>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/sms-message"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Contacts</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" fullscreen>
+  <ion-card class="section-card">
+    <ion-card-content>
+      <h1>Gestion des contacts</h1>
+      <p>Ajoutez et gérez vos contacts téléphoniques avec numéro et email.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <ion-list>
+        <ion-list-header>
+          <ion-label>Mes contacts</ion-label>
+        </ion-list-header>
+
+        <div *ngIf="!contacts.length" class="empty-state">
+          <ion-icon [icon]="personOutline" size="large" color="medium"></ion-icon>
+          <p>Aucun contact enregistré</p>
+          <ion-button fill="outline" (click)="openAddModal()">
+            Ajouter le premier contact
+          </ion-button>
+        </div>
+
+        <ion-item *ngFor="let contact of contacts" lines="full">
+          <ion-icon slot="start" [icon]="personOutline" color="primary"></ion-icon>
+          <ion-label>
+            <h3>{{ contact.name }}</h3>
+            <p>{{ contact.phoneNumber }}</p>
+            <p *ngIf="contact.email" class="email">{{ contact.email }}</p>
+          </ion-label>
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="primary"
+            (click)="callContact(contact.phoneNumber)"
+          >
+            <ion-icon slot="icon-only" [icon]="callOutline"></ion-icon>
+          </ion-button>
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="secondary"
+            *ngIf="contact.email"
+            (click)="emailContact(contact.email!)"
+          >
+            <ion-icon slot="icon-only" [icon]="mailOutline"></ion-icon>
+          </ion-button>
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="danger"
+            (click)="deleteContact(contact)"
+          >
+            <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-modal [isOpen]="isAddModalOpen" (willDismiss)="closeAddModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Ajouter un contact</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeAddModal()">Fermer</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-content">
+        <ion-card>
+          <ion-card-content>
+            <ion-item>
+              <ion-label position="stacked">Nom *</ion-label>
+              <ion-input
+                [(ngModel)]="newContactName"
+                placeholder="Nom du contact"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Téléphone *</ion-label>
+              <ion-input
+                [(ngModel)]="newContactPhone"
+                type="tel"
+                placeholder="+33 6 XX XX XX XX"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Email (optionnel)</ion-label>
+              <ion-input
+                [(ngModel)]="newContactEmail"
+                type="email"
+                placeholder="contact@email.com"
+              ></ion-input>
+            </ion-item>
+
+            <div class="modal-actions">
+              <ion-button fill="outline" (click)="closeAddModal()">
+                Annuler
+              </ion-button>
+              <ion-button
+                color="primary"
+                (click)="addContact()"
+                [disabled]="!newContactName.trim() || !newContactPhone.trim()"
+              >
+                Ajouter
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="openAddModal()">
+      <ion-icon [icon]="addOutline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

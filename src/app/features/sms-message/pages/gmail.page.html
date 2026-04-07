@@ -1,0 +1,114 @@
+<ion-header translucent>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/sms-message"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gmail</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" fullscreen>
+  <ion-card class="section-card">
+    <ion-card-content>
+      <h1>Boîte mail Gmail</h1>
+      <p>Gérez vos emails Gmail directement depuis l'application.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <ion-list>
+        <ion-list-header>
+          <ion-label>Messages Gmail</ion-label>
+        </ion-list-header>
+
+        <div *ngIf="!gmailMessages.length" class="empty-state">
+          <ion-icon [icon]="mailOutline" size="large" color="medium"></ion-icon>
+          <p>Aucun email</p>
+          <ion-button fill="outline" (click)="openComposeModal()">
+            Écrire le premier email
+          </ion-button>
+        </div>
+
+        <ion-item *ngFor="let message of gmailMessages" lines="full">
+          <ion-icon
+            slot="start"
+            [icon]="message.isRead ? mailOpenOutline : mailOutline"
+            [color]="message.isRead ? 'medium' : 'primary'"
+          ></ion-icon>
+          <ion-label>
+            <h3>{{ message.subject }}</h3>
+            <p><strong>À:</strong> {{ message.to }}</p>
+            <p class="email-body">{{ message.body | slice:0:100 }}...</p>
+            <p class="timestamp">{{ formatTime(message.timestamp) }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-modal [isOpen]="isComposeModalOpen" (willDismiss)="closeComposeModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Nouvel email</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeComposeModal()">Fermer</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-content">
+        <ion-card>
+          <ion-card-content>
+            <ion-item>
+              <ion-label position="stacked">Destinataire *</ion-label>
+              <ion-input
+                [(ngModel)]="newEmailTo"
+                type="email"
+                placeholder="destinataire@email.com"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Sujet *</ion-label>
+              <ion-input
+                [(ngModel)]="newEmailSubject"
+                placeholder="Sujet de l'email"
+              ></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Message *</ion-label>
+              <ion-textarea
+                [(ngModel)]="newEmailBody"
+                rows="6"
+                placeholder="Tapez votre message..."
+              ></ion-textarea>
+            </ion-item>
+
+            <div class="modal-actions">
+              <ion-button fill="outline" (click)="closeComposeModal()">
+                Annuler
+              </ion-button>
+              <ion-button
+                color="primary"
+                (click)="sendEmail()"
+                [disabled]="!newEmailTo.trim() || !newEmailSubject.trim() || !newEmailBody.trim()"
+              >
+                <ion-icon slot="start" [icon]="sendOutline"></ion-icon>
+                Envoyer
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="openComposeModal()">
+      <ion-icon [icon]="addOutline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

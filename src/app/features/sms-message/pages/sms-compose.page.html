@@ -1,0 +1,61 @@
+<ion-header translucent>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/sms-message"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nouveau SMS</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" fullscreen>
+  <ion-card class="section-card">
+    <ion-card-content>
+      <h1>Composer un SMS</h1>
+      <p>Envoyez un message texte à un contact. Le SMS sera simulé localement pour ce TP.</p>
+
+      <ion-item>
+        <ion-label position="stacked">Numéro de téléphone</ion-label>
+        <ion-input
+          type="tel"
+          placeholder="+33 6 XX XX XX XX"
+          [value]="phoneNumber()"
+          (ionInput)="phoneNumber.set($any($event.target).value)"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label position="stacked">Message</ion-label>
+        <ion-textarea
+          rows="4"
+          placeholder="Tapez votre message..."
+          [value]="message()"
+          (ionInput)="message.set($any($event.target).value)"
+          maxlength="160"
+        ></ion-textarea>
+      </ion-item>
+
+      <div class="character-count">
+        <ion-text color="medium">
+          {{ message().length }}/160 caractères
+        </ion-text>
+      </div>
+
+      <div class="status-messages">
+        <ion-text color="danger" *ngIf="error()">{{ error() }}</ion-text>
+        <ion-text color="success" *ngIf="success()">{{ success() }}</ion-text>
+      </div>
+
+      <div class="action-buttons">
+        <ion-button
+          color="primary"
+          [disabled]="isLoading() || !phoneNumber().trim() || !message().trim()"
+          (click)="sendSms()"
+        >
+          <ion-spinner *ngIf="isLoading()" slot="start" name="crescent"></ion-spinner>
+          <ion-icon *ngIf="!isLoading()" slot="start" [icon]="sendOutline"></ion-icon>
+          {{ isLoading() ? 'Envoi...' : 'Envoyer SMS' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

@@ -46,11 +46,8 @@ export const routes: Routes = [
         loadChildren: () => import('./features/maps/maps.routes').then(m => m.MAPS_ROUTES),
       },
       {
-        path: 'media-capture',
-        loadChildren: () =>
-          import('./features/media-capture/media-capture.routes').then(
-            (m) => m.MEDIA_CAPTURE_ROUTES,
-          ),
+        path: 'sms-message',
+        loadChildren: () => import('./features/sms-message/sms-message.routes').then(m => m.SMS_MESSAGE_ROUTES),
       },
       {
         path: '',

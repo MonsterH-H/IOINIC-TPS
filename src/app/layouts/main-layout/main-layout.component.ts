@@ -20,6 +20,7 @@ import {
   images,
   imagesOutline,
   locationOutline,
+  mail,
   map,
   rainy,
   rainyOutline,
@@ -48,6 +49,7 @@ export class MainLayoutComponent {
     { title: 'Chatbot Premium', url: '/chatbot', icon: 'chatbubble-ellipses' },
     { title: 'Presse-papiers', url: '/clidboard', icon: 'clipboard' },
     { title: 'Maps Premium', url: '/maps', icon: 'map' },
+    { title: 'Messages Premium', url: '/sms-message', icon: 'mail' },
     { title: 'Mediatheque', url: '/media-capture', icon: 'images' },
   ];
 
@@ -69,6 +71,7 @@ export class MainLayoutComponent {
       images,
       imagesOutline,
       locationOutline,
+      mail,
       map,
       rainy,
       rainyOutline,

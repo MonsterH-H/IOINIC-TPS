@@ -1,0 +1,92 @@
+<ion-header translucent>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Messages SMS</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" fullscreen>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <h1>Communication Premium</h1>
+      <p>Gérez vos SMS, contacts téléphoniques et emails Gmail dans une interface unifiée.</p>
+
+      <div class="action-buttons">
+        <ion-button color="primary" (click)="composeSms()">
+          <ion-icon slot="start" [icon]="sendOutline"></ion-icon>
+          Nouveau SMS
+        </ion-button>
+        <ion-button fill="outline" color="secondary" (click)="viewContacts()">
+          <ion-icon slot="start" [icon]="peopleOutline"></ion-icon>
+          Contacts
+        </ion-button>
+        <ion-button fill="outline" color="tertiary" (click)="viewGmail()">
+          <ion-icon slot="start" [icon]="mailOutline"></ion-icon>
+          Gmail
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <ion-segment [value]="activeTab" (ionChange)="onTabChange($event)">
+        <ion-segment-button value="all">
+          <ion-label>Tous</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="sent">
+          <ion-label>Envoyés</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="received">
+          <ion-label>Reçus</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <ion-list>
+        <ion-list-header>
+          <ion-label>Messages SMS</ion-label>
+        </ion-list-header>
+
+        <div *ngIf="!filteredMessages.length" class="empty-state">
+          <ion-icon [icon]="chatbubbleEllipsesOutline" size="large" color="medium"></ion-icon>
+          <p>Aucun message {{ activeTab === 'sent' ? 'envoyé' : activeTab === 'received' ? 'reçu' : '' }}</p>
+        </div>
+
+        <ion-item *ngFor="let message of filteredMessages" lines="full">
+          <ion-icon
+            slot="start"
+            [icon]="message.isSent ? sendOutline : chatbubbleEllipsesOutline"
+            [color]="message.isSent ? 'primary' : 'secondary'"
+          ></ion-icon>
+          <ion-label>
+            <h3>{{ message.contactName || message.phoneNumber }}</h3>
+            <p>{{ message.message }}</p>
+            <p class="timestamp">{{ formatTime(message.timestamp) }}</p>
+          </ion-label>
+          <ion-badge
+            slot="end"
+            [color]="message.isSent ? 'success' : 'warning'"
+          >
+            {{ message.isSent ? 'Envoyé' : 'Reçu' }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="composeSms()">
+      <ion-icon [icon]="addOutline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
