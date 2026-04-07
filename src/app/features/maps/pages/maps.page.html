@@ -1,0 +1,172 @@
+<ion-header translucent="true" class="premium-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>
+      <div class="title-wrap">
+        <span>Maps Premium</span>
+        <ion-badge color="dark" class="premium-badge">PRO</ion-badge>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content premium-page" fullscreen>
+  <div class="background-glow glow-1"></div>
+  <div class="background-glow glow-2"></div>
+
+  <section class="hero-section">
+    <div class="hero-icon">
+      <ion-icon [icon]="mapOutline"></ion-icon>
+    </div>
+    <div class="hero-text">
+      <h1>Exploration cartographique premium</h1>
+      <p>
+        Rechercher une adresse, localiser ta position et visualiser un lieu
+        instantanément avec une interface élégante, fluide et moderne.
+      </p>
+    </div>
+  </section>
+
+  <ion-card class="section-card premium-card search-card">
+    <ion-card-content>
+      <div class="card-heading">
+        <div class="heading-icon">
+          <ion-icon [icon]="searchOutline"></ion-icon>
+        </div>
+        <div>
+          <h2>Recherche de lieu</h2>
+          <p>Trouve une adresse, une ville ou un point d’intérêt.</p>
+        </div>
+      </div>
+
+      <ion-item lines="none" class="premium-item">
+        <ion-label position="stacked">Adresse ou lieu</ion-label>
+        <ion-input
+          type="text"
+          placeholder="Ex : Paris, Tour Eiffel"
+          [value]="searchQuery()"
+          (ionInput)="searchQuery.set($any($event.target).value)"
+        ></ion-input>
+      </ion-item>
+
+      <div class="action-row">
+        <ion-button
+          class="search-btn"
+          [disabled]="!canSearch()"
+          (click)="searchLocation()"
+        >
+          <ion-icon slot="start" [icon]="searchOutline"></ion-icon>
+          {{ loading() ? 'Recherche...' : 'Rechercher' }}
+        </ion-button>
+
+        <ion-button class="locate-btn" fill="outline" (click)="locateMe()">
+          <ion-icon slot="start" [icon]="locateOutline"></ion-icon>
+          Ma position
+        </ion-button>
+      </div>
+
+      <div class="status-panel">
+        <div class="status-line">
+          <ion-badge [color]="loading() ? 'warning' : 'success'" class="status-badge">
+            {{ loading() ? 'Chargement...' : 'Statut' }}
+          </ion-badge>
+          <span class="status-text">{{ status() }}</span>
+        </div>
+
+        <ion-text color="danger" *ngIf="error()" class="error-text">
+          {{ error() }}
+        </ion-text>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card premium-card results-card" *ngIf="searchResults().length">
+    <ion-card-content>
+      <div class="card-heading">
+        <div class="heading-icon">
+          <ion-icon [icon]="locationOutline"></ion-icon>
+        </div>
+        <div>
+          <h2>Résultats de recherche</h2>
+          <p>Sélectionne un lieu pour l’ouvrir dans la carte interactive.</p>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div
+          class="result-card"
+          *ngFor="let item of searchResults()"
+          (click)="selectLocation(item)"
+        >
+          <div class="result-top">
+            <div class="result-icon">
+              <ion-icon [icon]="locationOutline"></ion-icon>
+            </div>
+            <div class="result-meta">
+              <h3>{{ item.display_name }}</h3>
+              <p>{{ item.lat }}, {{ item.lon }}</p>
+            </div>
+          </div>
+
+          <div class="result-footer">
+            <span>Voir sur la carte</span>
+          </div>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card premium-card map-card" *ngIf="selectedLocation()">
+    <ion-card-content>
+      <div class="card-heading">
+        <div class="heading-icon">
+          <ion-icon [icon]="mapOutline"></ion-icon>
+        </div>
+        <div>
+          <h2>Lieu sélectionné</h2>
+          <p>Visualisation détaillée du point choisi.</p>
+        </div>
+      </div>
+
+      <div class="selected-place">
+        <div class="selected-place-badge">ACTIF</div>
+        <h3>{{ selectedLocation()?.display_name }}</h3>
+        <p>
+          Latitude : {{ selectedLocation()?.lat }} · Longitude :
+          {{ selectedLocation()?.lon }}
+        </p>
+      </div>
+
+      <div class="map-frame premium-map-frame">
+        <iframe
+          *ngIf="mapUrl()"
+          [src]="mapUrl()"
+          width="100%"
+          height="420"
+          frameborder="0"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card
+    class="section-card premium-card empty-card"
+    *ngIf="!searchResults().length && !selectedLocation()"
+  >
+    <ion-card-content>
+      <div class="empty-state">
+        <div class="empty-icon">
+          <ion-icon [icon]="mapOutline"></ion-icon>
+        </div>
+        <h3>Aucune carte affichée</h3>
+        <p>
+          Lance une recherche ou utilise la géolocalisation pour afficher un lieu.
+        </p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

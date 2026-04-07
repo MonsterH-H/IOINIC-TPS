@@ -1,0 +1,194 @@
+<ion-header translucent="true" class="premium-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>
+      <div class="title-wrap">
+        <span>Chatbot Premium</span>
+        <ion-badge color="dark" class="premium-badge">PRO</ion-badge>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content premium-page" fullscreen>
+  <div class="background-glow glow-1"></div>
+  <div class="background-glow glow-2"></div>
+
+  <section class="hero-section">
+    <div class="hero-icon">
+      <ion-icon [icon]="sparklesOutline"></ion-icon>
+    </div>
+    <div class="hero-text">
+      <h1>Assistant IA Premium</h1>
+      <p>
+        Connecte ton API Hugging Face, choisis ton modèle et profite d’une
+        interface élégante, fluide et entièrement locale pour converser.
+      </p>
+    </div>
+  </section>
+
+  <ion-card class="section-card premium-card config-card">
+    <ion-card-content>
+      <div class="card-heading">
+        <div class="heading-icon">
+          <ion-icon [icon]="keyOutline"></ion-icon>
+        </div>
+        <div>
+          <h2>Configuration</h2>
+          <p>Renseigne ta clé API et ton modèle préféré.</p>
+        </div>
+      </div>
+
+      <ion-item lines="none" class="premium-item">
+        <ion-label position="stacked">Clé API Hugging Face</ion-label>
+        <ion-input
+          placeholder="Saisis ta clé API"
+          type="password"
+          [value]="apiKey()"
+          (ionInput)="onApiKeyChange($any($event.target).value)"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item lines="none" class="premium-item">
+        <ion-label position="stacked">Modèle IA</ion-label>
+        <ion-input
+          placeholder="microsoft/DialoGPT-medium"
+          [value]="model()"
+          (ionInput)="onModelChange($any($event.target).value)"
+        ></ion-input>
+      </ion-item>
+
+      <div class="model-suggestions">
+        <div class="suggestions-header">
+          <span>Modèles recommandés</span>
+        </div>
+
+        <div class="model-chips">
+          <ion-chip
+            *ngFor="let modelName of recommendedModels"
+            (click)="model.set(modelName)"
+            [class.active-chip]="model() === modelName"
+          >
+            {{ modelName }}
+          </ion-chip>
+        </div>
+      </div>
+
+      <div class="status-panel">
+        <div class="status-line">
+          <ion-badge [color]="loading() ? 'warning' : 'success'" class="status-badge">
+            {{ loading() ? 'Chargement...' : 'Statut' }}
+          </ion-badge>
+          <span class="status-text">{{ status() }}</span>
+        </div>
+
+        <ion-text color="danger" *ngIf="error()" class="error-text">
+          {{ error() }}
+        </ion-text>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card premium-card conversation-card">
+    <ion-card-content>
+      <div class="card-heading">
+        <div class="heading-icon">
+          <ion-icon [icon]="chatbubbleEllipses"></ion-icon>
+        </div>
+        <div>
+          <h2>Conversation</h2>
+          <p>Une expérience de discussion claire, moderne et immersive.</p>
+        </div>
+      </div>
+
+      <div *ngIf="!chatHistory().length" class="empty-state">
+        <div class="empty-icon">
+          <ion-icon [icon]="chatbubbleEllipses"></ion-icon>
+        </div>
+        <h3>Aucune conversation</h3>
+        <p>Pose une première question pour commencer ton échange premium.</p>
+      </div>
+
+      <div class="chat-list" *ngIf="chatHistory().length">
+        <div
+          *ngFor="let message of chatHistory()"
+          class="message-row"
+          [ngClass]="message.role === 'user' ? 'user-row' : 'assistant-row'"
+        >
+          <div class="avatar">
+            {{ message.role === 'user' ? 'M' : 'AI' }}
+          </div>
+
+          <div
+            class="message-bubble"
+            [ngClass]="message.role === 'user' ? 'user' : 'assistant'"
+          >
+            <div class="message-meta">
+              <strong>{{ message.role === 'user' ? 'Moi' : 'Assistant' }}</strong>
+            </div>
+            <p>{{ message.content }}</p>
+          </div>
+        </div>
+
+        <div *ngIf="loading()" class="message-row assistant-row">
+          <div class="avatar">AI</div>
+          <div class="message-bubble assistant typing-bubble">
+            <div class="typing-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card premium-card input-card">
+    <ion-card-content>
+      <div class="card-heading">
+        <div class="heading-icon">
+          <ion-icon [icon]="sendOutline"></ion-icon>
+        </div>
+        <div>
+          <h2>Nouvelle question</h2>
+          <p>Écris ton message et lance la requête.</p>
+        </div>
+      </div>
+
+      <ion-item lines="none" class="premium-item textarea-item">
+        <ion-label position="stacked">Ton message</ion-label>
+        <ion-textarea
+          rows="5"
+          autoGrow="true"
+          placeholder="Tape ta question..."
+          [value]="userMessage()"
+          (ionInput)="userMessage.set($any($event.target).value)"
+        ></ion-textarea>
+      </ion-item>
+
+      <div class="actions-row">
+        <ion-button
+          fill="clear"
+          class="reset-btn"
+          color="medium"
+          (click)="clearChat()"
+        >
+          Reset
+        </ion-button>
+
+        <ion-button
+          class="send-btn"
+          [disabled]="!canSend()"
+          (click)="sendMessage()"
+        >
+          <ion-icon slot="start" [icon]="sendOutline"></ion-icon>
+          {{ loading() ? 'Envoi...' : 'Envoyer' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

@@ -1,0 +1,21 @@
+.page-content {
+  padding: 0 16px 24px;
+}
+
+.section-card {
+  margin: 16px 0;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.status-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}

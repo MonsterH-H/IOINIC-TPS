@@ -34,6 +34,18 @@ export const routes: Routes = [
         loadChildren: () => import('./features/scan/scan.routes').then(m => m.SCAN_ROUTES)
       },
       {
+        path: 'chatbot',
+        loadChildren: () => import('./features/chatbot/chatbot.routes').then(m => m.CHATBOT_ROUTES),
+      },
+      {
+        path: 'clidboard',
+        loadChildren: () => import('./features/clidboard/clidboard.routes').then(m => m.CLIDBOARD_ROUTES),
+      },
+      {
+        path: 'maps',
+        loadChildren: () => import('./features/maps/maps.routes').then(m => m.MAPS_ROUTES),
+      },
+      {
         path: 'media-capture',
         loadChildren: () =>
           import('./features/media-capture/media-capture.routes').then(

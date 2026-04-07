@@ -1,0 +1,51 @@
+<ion-header translucent>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Presse-papiers</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content" fullscreen>
+  <ion-card class="section-card">
+    <ion-card-content>
+      <h1>Clipboard Premium</h1>
+      <p>Copie et colle du texte localement sans backend. Ce TP montre un outil pratique pour les interactions rapides.</p>
+      <ion-item>
+        <ion-label position="stacked">Texte a copier</ion-label>
+        <ion-textarea
+          rows="4"
+          [value]="clipboardText()"
+          (ionInput)="clipboardText.set($any($event.target).value)"
+          placeholder="Tape ou colle un texte ici"
+        ></ion-textarea>
+      </ion-item>
+      <div class="action-row">
+        <ion-button color="primary" [disabled]="!canCopy()" (click)="copyText()">
+          <ion-icon slot="start" [icon]="copyOutline"></ion-icon>
+          Copier
+        </ion-button>
+        <ion-button color="secondary" (click)="pasteText()">
+          <ion-icon slot="start" [icon]="documentTextOutline"></ion-icon>
+          Coller
+        </ion-button>
+        <ion-button fill="outline" color="medium" (click)="clearAll()">
+          <ion-icon slot="start" [icon]="trashOutline"></ion-icon>
+          Effacer
+        </ion-button>
+      </div>
+      <div class="status-row">
+        <ion-badge color="success">{{ status() }}</ion-badge>
+        <ion-text color="danger" *ngIf="error()">{{ error() }}</ion-text>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card">
+    <ion-card-content>
+      <h2>Contenu du presse-papiers</h2>
+      <p>{{ clipboardPreview() || 'Aucun contenu collé pour l instant.' }}</p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
