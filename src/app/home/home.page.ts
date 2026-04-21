@@ -27,8 +27,8 @@ import {
   ModuleSummary,
   TpItem,
   TpStatus,
-  WeatherSnapshot,
 } from '../core/models/dashboard.models';
+import { WeatherSnapshot } from '../core/models/weather.models';
 import { WeatherService } from '../core/services/weather.service';
 
 @Component({

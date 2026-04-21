@@ -1,0 +1,366 @@
+:host {
+    --ion-background-color: #0a0f1c;
+    --ion-toolbar-background: rgba(10, 15, 28, 0.7);
+    --ion-text-color: #ffffff;
+}
+
+.premium-bg {
+    --background: linear-gradient(135deg, #0a0f1c 0%, #121826 100%);
+    background-attachment: fixed;
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.glass:hover {
+    transform: translateY(-3px);
+    border-color: rgba(76, 154, 255, 0.3);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.premium-title {
+    font-weight: 700;
+    font-size: 1.4rem;
+    background: linear-gradient(120deg, #fff, #4c9aff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.badge-pro {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 40px;
+    margin-left: 8px;
+    font-weight: 600;
+    color: #1a1a2e;
+}
+
+.animate-icon {
+    transition: transform 0.3s ease;
+
+    &:active {
+        transform: rotate(180deg);
+    }
+}
+
+// KPI cards
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 16px;
+    margin-top: 8px;
+}
+
+.kpi-card {
+    text-align: center;
+    padding: 16px 8px;
+    border-radius: 24px;
+    transition: all 0.2s;
+
+    .kpi-icon {
+        font-size: 28px;
+        color: #4c9aff;
+    }
+
+    .kpi-value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin: 8px 0 4px;
+        background: linear-gradient(120deg, #fff, #a0c4ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .kpi-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #8e9aaf;
+    }
+}
+
+// Chart container
+.chart-container {
+    margin: 16px;
+    padding: 16px;
+    border-radius: 28px;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #ccd6f6;
+}
+
+// Filter segment
+.filter-bar {
+    margin: 8px 16px;
+
+    ion-segment {
+        --background: rgba(255, 255, 255, 0.05);
+        --border-radius: 40px;
+        --indicator-color: #4c9aff;
+        --indicator-box-shadow: 0 0 10px rgba(76, 154, 255, 0.5);
+    }
+
+    ion-segment-button {
+        --color: #a0aec0;
+        --color-checked: white;
+        --indicator-color: #4c9aff;
+        font-weight: 600;
+    }
+}
+
+// History list
+.history-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 32px;
+}
+
+.history-card {
+    padding: 16px;
+    transition: all 0.2s;
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+
+        .city-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            h2 {
+                margin: 0;
+                font-size: 1.2rem;
+                font-weight: 600;
+
+                .country {
+                    font-size: 0.8rem;
+                    color: #8e9aaf;
+                }
+            }
+        }
+
+        .date-badge {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+    }
+
+    .weather-main {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 16px 0;
+
+        .temp-large {
+            font-size: 2.8rem;
+            font-weight: 800;
+        }
+
+        .weather-tag {
+            background: rgba(76, 154, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(4px);
+        }
+    }
+
+    .weather-details {
+        display: flex;
+        justify-content: space-between;
+        margin: 16px 0;
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #b9c7d9;
+        }
+    }
+
+    .card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 12px;
+
+        .temp-range {
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .delete-btn {
+            --color: #ff6b6b;
+            --ripple-color: #ff6b6b;
+            margin: 0;
+            height: 32px;
+        }
+    }
+}
+
+// Variations & Badges
+.temp-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .variation-badge {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        backdrop-filter: blur(4px);
+
+        &.up {
+            background: rgba(45, 201, 110, 0.2);
+            color: #2dc96e;
+        }
+
+        &.down {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        ion-icon {
+            font-size: 14px;
+        }
+    }
+}
+
+// Table View
+.table-container {
+    margin: 8px 16px;
+    padding: 0;
+    overflow-x: auto;
+    border-radius: 20px;
+}
+
+.premium-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+
+    th {
+        text-align: left;
+        padding: 16px;
+        color: #8e9aaf;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    td {
+        padding: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        color: #ccd6f6;
+    }
+
+    .table-temp {
+        font-weight: 700;
+        color: #4c9aff;
+    }
+
+    .id-badge {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        color: #8e9aaf;
+    }
+
+    .table-variation {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+
+        &.up { color: #2dc96e; }
+        &.down { color: #ff6b6b; }
+        
+        ion-icon { font-size: 12px; }
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+
+    tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+}
+
+// Animations
+.animate-slide-in {
+    animation: slideIn 0.4s ease-out backwards;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+
+    .empty-icon {
+        font-size: 64px;
+        color: #4c9aff;
+        opacity: 0.5;
+    }
+
+    p {
+        margin-top: 16px;
+        color: #8e9aaf;
+    }
+}
+
+.skeleton-container {
+    padding: 16px;
+
+    .skeleton-card {
+        margin-bottom: 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 28px;
+        padding: 16px;
+    }
+}

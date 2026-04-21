@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { forkJoin, map, Observable, of } from 'rxjs';
-
+import { forkJoin, map, Observable, of, take } from 'rxjs';
+import { WeatherDatabaseService } from './database/weather-database';
 import { environment } from '../../../environments/environment';
 import {
   WeatherCityResult,
@@ -9,7 +9,7 @@ import {
   WeatherDayData,
   WeatherMetric,
   WeatherSnapshot,
-} from '../models/dashboard.models';
+} from '../models/weather.models';
 
 interface OpenMeteoCurrentResponse {
   current: {
@@ -17,6 +17,7 @@ interface OpenMeteoCurrentResponse {
     apparent_temperature: number;
     wind_speed_10m: number;
     relative_humidity_2m: number;
+    surface_pressure: number;
     weather_code: number;
     time: string;
   };
@@ -58,6 +59,7 @@ export class WeatherService {
   private readonly http = inject(HttpClient);
   private readonly config = environment.weather;
   private readonly storageKey = 'mestps-weather-history';
+  private readonly db = inject(WeatherDatabaseService); // injection
 
   getCurrentWeather(): Observable<WeatherSnapshot> {
     const city: WeatherCityResult = {
@@ -75,6 +77,7 @@ export class WeatherService {
         temperature: dashboard.current.temperature,
         apparentTemperature: dashboard.current.apparentTemperature,
         windSpeed: dashboard.current.windSpeed,
+        pressure: dashboard.current.pressure,
         weatherCode: dashboard.current.weatherCode,
         weatherLabel: dashboard.current.weatherLabel,
         minTemperature: dashboard.current.minTemperature,
@@ -82,6 +85,7 @@ export class WeatherService {
         updatedAt: dashboard.current.updatedAt,
       })),
     );
+
   }
 
   searchCities(query: string): Observable<WeatherCityResult[]> {
@@ -117,7 +121,7 @@ export class WeatherService {
     const forecastParams = new URLSearchParams({
       latitude: String(city.latitude),
       longitude: String(city.longitude),
-      current: 'temperature_2m,apparent_temperature,wind_speed_10m,relative_humidity_2m,weather_code',
+      current: 'temperature_2m,apparent_temperature,wind_speed_10m,relative_humidity_2m,surface_pressure,weather_code',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum',
       timezone: city.timezone,
       forecast_days: '7',
@@ -174,14 +178,49 @@ export class WeatherService {
           maxTemperature: forecastDays[0]?.max ?? Math.round(forecast.current.temperature_2m),
           updatedAt: forecast.current.time,
           humidity: Math.round(forecast.current.relative_humidity_2m),
+          pressure: Math.round(forecast.current.surface_pressure),
         };
 
         const metrics: WeatherMetric[] = [
           { label: 'Ressenti', value: `${current.apparentTemperature}°` },
           { label: 'Humidite', value: `${current.humidity}%` },
           { label: 'Vent', value: `${current.windSpeed} km/h` },
+          { label: 'Pression', value: `${current.pressure} hPa` },
           { label: 'Pluie 24h', value: `${forecastDays[0]?.precipitation ?? 0} mm` },
         ];
+
+        const snapshot: WeatherSnapshot = {
+          city: current.city,
+          temperature: current.temperature,
+          apparentTemperature: current.apparentTemperature,
+          pressure: current.pressure,
+          windSpeed: current.windSpeed,
+          weatherCode: current.weatherCode,
+          weatherLabel: current.weatherLabel,
+          minTemperature: current.minTemperature,
+          maxTemperature: current.maxTemperature,
+          updatedAt: current.updatedAt,
+        };
+
+        // Sauvegarde dans SQLite (si la base est prête)
+        this.db.dbReady$.pipe(take(1)).subscribe(ready => {
+          if (ready) {
+            this.db.addWeatherRecord({
+              cityName: snapshot.city,
+              country: city.country,
+              temperature: snapshot.temperature,
+              apparentTemperature: snapshot.apparentTemperature,
+              weatherCode: snapshot.weatherCode,
+              weatherLabel: snapshot.weatherLabel,
+              humidity: current.humidity,
+              pressure: current.pressure,
+              windSpeed: snapshot.windSpeed,
+              minTemp: snapshot.minTemperature,
+              maxTemp: snapshot.maxTemperature,
+              timestamp: new Date().toISOString()
+            }).subscribe();
+          }
+        });
 
         return {
           city,

@@ -1,0 +1,186 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="transparent">
+    <ion-title>
+      <span class="premium-title">📊 Météo Intelligence</span>
+      <span class="badge-pro">PRO</span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleView()">
+        <ion-icon [name]="viewMode === 'cards' ? 'list-outline' : 'grid-outline'" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button (click)="loadHistory()">
+        <ion-icon name="sync-outline" slot="icon-only" class="animate-icon"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="premium-bg">
+  <!-- Pull to refresh -->
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline" refreshingSpinner="crescent">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Skeleton loader -->
+  @if (isLoading) {
+  <div class="skeleton-container">
+    @for (i of [1,2,3]; track i) {
+    <ion-card class="skeleton-card">
+      <ion-skeleton-text animated style="width: 80%; height: 24px; margin: 12px;"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 60%; height: 16px;"></ion-skeleton-text>
+      <ion-skeleton-text animated style="width: 40%; height: 16px;"></ion-skeleton-text>
+    </ion-card>
+    }
+  </div>
+  } @else {
+  <!-- KPI Cards premium -->
+  <div class="kpi-grid">
+    <div class="kpi-card glass">
+      <ion-icon name="thermometer-outline" class="kpi-icon"></ion-icon>
+      <div class="kpi-value">{{ stats.avgTemp }}°</div>
+      <div class="kpi-label">Temp. moyenne</div>
+    </div>
+    <div class="kpi-card glass">
+      <ion-icon name="trending-up-outline" class="kpi-icon"></ion-icon>
+      <div class="kpi-value">{{ stats.maxTemp }}°</div>
+      <div class="kpi-label">Max atteinte</div>
+    </div>
+    <div class="kpi-card glass">
+      <ion-icon name="location-outline" class="kpi-icon"></ion-icon>
+      <div class="kpi-value">{{ stats.mostFrequentCity || '-' }}</div>
+      <div class="kpi-label">Ville favorite</div>
+    </div>
+    <div class="kpi-card glass">
+      <ion-icon name="analytics-outline" class="kpi-icon"></ion-icon>
+      <div class="kpi-value">{{ stats.totalRecords }}</div>
+      <div class="kpi-label">Relevés</div>
+    </div>
+  </div>
+
+  <!-- Graphique des tendances -->
+  <div class="chart-container glass">
+    <h3 class="section-title">📈 Tendance 7 derniers relevés</h3>
+    <canvas id="tempTrendChart" style="height: 200px; width: 100%;"></canvas>
+  </div>
+
+  <!-- Filtre par ville (animé) -->
+  <div class="filter-bar">
+    <ion-segment [value]="selectedCity" (ionChange)="filterByCity($event.detail.value)" mode="ios">
+      <ion-segment-button value="all">
+        <ion-label>Toutes</ion-label>
+      </ion-segment-button>
+      @for (city of cities; track city) {
+      <ion-segment-button [value]="city">
+        <ion-label>{{ city }}</ion-label>
+      </ion-segment-button>
+      }
+    </ion-segment>
+  </div>
+
+  <!-- Liste des historiques -->
+  <div class="history-list">
+    @if (viewMode === 'cards') {
+      @for (record of filteredList; track record.id; let i = $index) {
+      <div class="history-card glass animate-slide-in">
+        <div class="card-header">
+          <div class="city-info">
+            <ion-icon name="business-outline" class="city-icon"></ion-icon>
+            <h2>{{ record.cityName }}, <span class="country">{{ record.country }}</span></h2>
+          </div>
+          <ion-badge color="light" class="date-badge">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ record.timestamp | date:'dd/MM/yyyy' }}
+          </ion-badge>
+        </div>
+        <div class="weather-main">
+          <div class="temp-section">
+            <div class="temp-large">{{ record.temperature }}°</div>
+            <div class="variation-badge" [class.up]="getVariation(i) > 0" [class.down]="getVariation(i) < 0" *ngIf="getVariation(i) !== 0">
+              <ion-icon [name]="getVariation(i) > 0 ? 'trending-up-outline' : 'trending-down-outline'"></ion-icon>
+              {{ getVariation(i) > 0 ? '+' : '' }}{{ getVariation(i) }}°
+            </div>
+          </div>
+          <div class="weather-tag">{{ record.weatherLabel }}</div>
+        </div>
+        <div class="weather-details">
+          <div class="detail-item">
+            <ion-icon name="water-outline"></ion-icon>
+            <span>Humidité {{ record.humidity }}%</span>
+          </div>
+          <div class="detail-item">
+            <ion-icon name="thermometer-outline"></ion-icon>
+            <span>Ressenti {{ record.apparentTemperature }}°</span>
+          </div>
+          <div class="detail-item">
+            <ion-icon name="flag-outline"></ion-icon>
+            <span>{{ record.windSpeed }} km/h</span>
+          </div>
+          <div class="detail-item">
+            <ion-icon name="compass-outline"></ion-icon>
+            <span>{{ record.pressure }} hPa</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="temp-range">
+            <span>min {{ record.minTemp }}°</span> → <span>max {{ record.maxTemp }}°</span>
+          </div>
+          <ion-button fill="clear" color="danger" (click)="deleteEntry(record.id!)" class="delete-btn">
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      } @empty {
+      <div class="empty-state glass">
+        <ion-icon name="cloud-offline-outline" class="empty-icon"></ion-icon>
+        <p>Aucune donnée historique. Explorez la météo !</p>
+      </div>
+      }
+    } @else {
+      <!-- Table View Premium -->
+      <div class="table-container glass animate-slide-in">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Ville</th>
+              <th>Temp.</th>
+              <th>Pression</th>
+              <th>Var.</th>
+              <th>Humidité</th>
+              <th>Vent</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of filteredList; track record.id; let i = $index) {
+            <tr>
+              <td><span class="id-badge">#{{ record.id }}</span></td>
+              <td>{{ record.timestamp | date:'dd/MM HH:mm' }}</td>
+              <td><strong>{{ record.cityName }}</strong></td>
+              <td><span class="table-temp">{{ record.temperature }}°</span></td>
+              <td>{{ record.pressure }} hPa</td>
+              <td>
+                <div class="table-variation" [class.up]="getVariation(i) > 0" [class.down]="getVariation(i) < 0">
+                  <ion-icon *ngIf="getVariation(i) !== 0" [name]="getVariation(i) > 0 ? 'trending-up-outline' : 'trending-down-outline'"></ion-icon>
+                  <ion-icon *ngIf="getVariation(i) === 0" name="remove-outline"></ion-icon>
+                  <span>{{ getVariation(i) > 0 ? '+' : '' }}{{ getVariation(i) !== 0 ? getVariation(i) + '°' : '-' }}</span>
+                </div>
+              </td>
+              <td>{{ record.humidity }}%</td>
+              <td>{{ record.windSpeed }} km/h</td>
+              <td>
+                <ion-button fill="clear" color="danger" (click)="deleteEntry(record.id!)" size="small">
+                  <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+  }
+</ion-content>

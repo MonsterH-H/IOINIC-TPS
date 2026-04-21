@@ -5,6 +5,9 @@
     </ion-buttons>
     <ion-title>Meteo</ion-title>
     <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="goToHistory()">
+        <ion-icon slot="icon-only" name="analytics-outline"></ion-icon>
+      </ion-button>
       <ion-button fill="clear" (click)="refresh()">
         <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
       </ion-button>
@@ -28,10 +31,7 @@
     </div>
 
     <div class="search-panel glass-card">
-      <ion-searchbar
-        [ngModel]="query()"
-        (ngModelChange)="query.set($event)"
-        (ionInput)="searchCity()"
+      <ion-searchbar [ngModel]="query()" (ngModelChange)="query.set($event)" (ionInput)="searchCity()"
         placeholder="Rechercher une ville...">
       </ion-searchbar>
 
@@ -67,7 +67,8 @@
               <div>
                 <span class="eyebrow">Ville active</span>
                 <h2>{{ weatherDashboard.city.name }}</h2>
-                <p>{{ weatherDashboard.city.admin1 || weatherDashboard.city.country }}, {{ weatherDashboard.city.country }}</p>
+                <p>{{ weatherDashboard.city.admin1 || weatherDashboard.city.country }}, {{ weatherDashboard.city.country
+                  }}</p>
               </div>
               <ion-icon name="cloudy-night-outline"></ion-icon>
             </div>
@@ -121,6 +122,10 @@
                 <span class="eyebrow">Historique</span>
                 <h2>7 derniers jours</h2>
               </div>
+              <ion-button fill="clear" color="primary" (click)="goToHistory()">
+                <ion-icon slot="start" name="analytics-outline"></ion-icon>
+                Voir tout
+              </ion-button>
             </div>
 
             <div class="day-list">

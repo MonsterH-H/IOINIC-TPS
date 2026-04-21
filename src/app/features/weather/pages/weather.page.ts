@@ -1,6 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   IonBackButton,
   IonBadge,
@@ -24,6 +25,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
+  analyticsOutline,
   cloudyNightOutline,
   locationOutline,
   rainyOutline,
@@ -38,7 +40,7 @@ import {
   WeatherCityResult,
   WeatherDashboard,
   WeatherDayData,
-} from '../../../core/models/dashboard.models';
+} from '../../../core/models/weather.models';
 import { WeatherService } from '../../../core/services/weather.service';
 import { environment } from '../../../../environments/environment';
 
@@ -72,6 +74,7 @@ import { environment } from '../../../../environments/environment';
   styleUrls: ['./weather.page.scss'],
 })
 export class WeatherPage {
+  private readonly router = inject(Router);
   private readonly weatherService = inject(WeatherService);
   private readonly defaultCity: WeatherCityResult = {
     id: 0,
@@ -130,6 +133,7 @@ export class WeatherPage {
 
   constructor() {
     addIcons({
+      analyticsOutline,
       cloudyNightOutline,
       locationOutline,
       rainyOutline,
@@ -170,6 +174,11 @@ export class WeatherPage {
     this.weatherService.saveRecentCity(city);
     this.recentCities.set(this.weatherService.getRecentCities());
     this.loadWeather(city, event);
+  }
+
+  goToHistory() {
+    console.log('🚀 Navigation vers historique...');
+    this.router.navigate(['/weather/history']);
   }
 
   refresh(event?: RefresherCustomEvent): void {

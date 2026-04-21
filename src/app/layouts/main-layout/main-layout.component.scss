@@ -1,47 +1,39 @@
+/* ============================================
+   MENU SOBRE & CONCRET (version mobile-friendly)
+   ============================================ */
 ion-split-pane {
-  --side-width: 308px;
+  --side-width: 280px;
 }
 
 ion-menu {
-  --background: transparent;
-  --width: 308px;
+  --background: var(--app-surface);
+  --width: 280px;
+  border-right: 1px solid var(--app-border);
 }
 
 .layout-page {
-  background: transparent;
+  background: var(--app-background);
 }
 
 .menu-shell {
   min-height: 100%;
-  padding: 18px;
+  padding: 20px 16px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  background:
-    radial-gradient(circle at top, rgba(14, 165, 233, 0.08), transparent 34%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.74));
+  background: var(--app-surface);
 }
 
+/* En-tête du menu : sobre, sans dégradé */
 .menu-header {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px;
-  border-radius: 24px;
-  background: rgba(15, 23, 42, 0.96);
-  color: #f8fafc;
-
-  h2 {
-    margin: 0 0 4px;
-    font-size: 1.2rem;
-    letter-spacing: -0.04em;
-  }
-
-  p {
-    margin: 0;
-    color: rgba(248, 250, 252, 0.68);
-    font-size: 0.84rem;
-  }
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--app-primary);
+  color: white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .brand-mark {
@@ -50,72 +42,79 @@ ion-menu {
   display: grid;
   place-items: center;
   border-radius: 16px;
-  background: linear-gradient(135deg, #f8fafc, #cbd5e1);
-  color: #0f172a;
-  font-weight: 700;
-  letter-spacing: -0.05em;
+  background: white;
+  color: var(--app-primary);
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
 }
 
+.menu-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.menu-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8rem;
+}
+
+/* Liste de navigation */
 .menu-list {
   padding: 0;
   background: transparent;
-
-  ion-list-header {
-    padding-left: 12px;
-    color: var(--app-text-muted);
-    font-size: 0.76rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  ion-item {
-    --padding-start: 14px;
-    --inner-padding-end: 14px;
-    --min-height: 52px;
-    margin: 6px 0;
-    border-radius: 18px;
-    color: var(--app-text-secondary);
-
-    ion-icon {
-      margin-right: 12px;
-      color: var(--app-text-muted);
-      font-size: 1.2rem;
-    }
-
-    &.active {
-      --background: rgba(15, 118, 110, 0.1);
-      color: var(--app-text-primary);
-
-      ion-icon {
-        color: var(--ion-color-primary);
-      }
-    }
-  }
 }
 
+.menu-list ion-list-header {
+  padding-left: 12px;
+  margin-bottom: 8px;
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.menu-list ion-item {
+  --padding-start: 14px;
+  --inner-padding-end: 14px;
+  --min-height: 48px;
+  margin: 4px 0;
+  border-radius: 14px;
+  --background: transparent;
+  --background-hover: #f1f5f9;
+  --background-activated: #eef2ff;
+  color: var(--app-text-secondary);
+  font-weight: 500;
+}
+
+.menu-list ion-item ion-icon {
+  margin-right: 12px;
+  color: var(--app-text-muted);
+  font-size: 1.2rem;
+}
+
+.menu-list ion-item.active {
+  --background: #eef2ff;
+  color: var(--app-primary);
+  font-weight: 600;
+}
+
+.menu-list ion-item.active ion-icon {
+  color: var(--app-primary);
+}
+
+/* Carte d'info (bas du menu) – solide et discrète */
 .menu-card {
   margin-top: auto;
   padding: 18px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-
-  strong,
-  p {
-    display: block;
-  }
-
-  strong {
-    margin-bottom: 8px;
-    font-size: 1rem;
-  }
-
-  p {
-    margin: 0;
-    color: var(--app-text-secondary);
-    line-height: 1.6;
-    font-size: 0.92rem;
-  }
+  border-radius: 20px;
+  background: #f8fafc;
+  border: 1px solid var(--app-border);
+  box-shadow: none;
 }
 
 .menu-card__icon {
@@ -125,6 +124,42 @@ ion-menu {
   place-items: center;
   margin-bottom: 14px;
   border-radius: 14px;
-  background: rgba(15, 118, 110, 0.1);
-  color: var(--ion-color-primary);
+  background: #eef2ff;
+  color: var(--app-primary);
+}
+
+.menu-card strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--app-text-primary);
+}
+
+.menu-card p {
+  margin: 0;
+  color: var(--app-text-secondary);
+  line-height: 1.5;
+  font-size: 0.85rem;
+}
+
+/* Ajustement mobile : largeur réduite */
+@media (max-width: 768px) {
+  ion-split-pane {
+    --side-width: 260px;
+  }
+  ion-menu {
+    --width: 260px;
+  }
+  .menu-shell {
+    padding: 16px 12px;
+  }
+  .menu-header {
+    padding: 12px;
+  }
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
 }
