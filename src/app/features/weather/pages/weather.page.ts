@@ -19,21 +19,27 @@ import {
   IonRefresher,
   IonRefresherContent,
   IonSearchbar,
+  IonSkeletonText,
+  IonSpinner,
   IonTitle,
   IonToolbar,
   RefresherCustomEvent,
+  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   analyticsOutline,
   cloudyNightOutline,
+  closeCircleOutline,
   locationOutline,
   rainyOutline,
   refreshOutline,
   searchOutline,
   thermometerOutline,
   trendingUpOutline,
+  trendingDownOutline,
   waterOutline,
+  alertCircleOutline,
 } from 'ionicons/icons';
 
 import {
@@ -67,6 +73,8 @@ import { environment } from '../../../../environments/environment';
     IonRefresher,
     IonRefresherContent,
     IonSearchbar,
+    IonSkeletonText,
+    IonSpinner,
     IonTitle,
     IonToolbar,
   ],
@@ -76,6 +84,7 @@ import { environment } from '../../../../environments/environment';
 export class WeatherPage {
   private readonly router = inject(Router);
   private readonly weatherService = inject(WeatherService);
+  private readonly toastCtrl = inject(ToastController);
   private readonly defaultCity: WeatherCityResult = {
     id: 0,
     name: environment.weather.city,
@@ -113,35 +122,46 @@ export class WeatherPage {
       .map((value, index) => {
         const x = (index / Math.max(values.length - 1, 1)) * 100;
         const y = 100 - ((value - min) / spread) * 100;
-        return `${x},${y}`;
+        return `${x.toFixed(2)},${y.toFixed(2)}`;
       })
       .join(' ');
   });
 
-  readonly variationSummary = computed(() => {
-    const items = this.timeline();
-    if (items.length < 2) {
-      return 'Variation indisponible';
-    }
+  readonly chartArea = computed(() => {
+    const points = this.chartPoints();
+    if (!points) return '';
+    return `0,100 ${points} 100,100`;
+  });
 
+  readonly variation = computed(() => {
+    const items = this.timeline();
+    if (items.length < 2) return null;
     const first = items[0].average;
     const last = items[items.length - 1].average;
-    const delta = last - first;
-    const prefix = delta > 0 ? '+' : '';
-    return `${prefix}${delta}° sur ${items.length} jours`;
+    return { delta: last - first, count: items.length };
+  });
+
+  readonly variationSummary = computed(() => {
+    const v = this.variation();
+    if (!v) return 'Variation indisponible';
+    const prefix = v.delta > 0 ? '+' : '';
+    return `${prefix}${v.delta}° sur ${v.count} jours`;
   });
 
   constructor() {
     addIcons({
       analyticsOutline,
       cloudyNightOutline,
+      closeCircleOutline,
       locationOutline,
       rainyOutline,
       refreshOutline,
       searchOutline,
       thermometerOutline,
       trendingUpOutline,
+      trendingDownOutline,
       waterOutline,
+      alertCircleOutline,
     });
 
     this.loadWeather(this.selectedCity());
@@ -176,8 +196,12 @@ export class WeatherPage {
     this.loadWeather(city, event);
   }
 
+  clearSearch(): void {
+    this.query.set('');
+    this.searchResults.set([]);
+  }
+
   goToHistory() {
-    console.log('🚀 Navigation vers historique...');
     this.router.navigate(['/weather/history']);
   }
 
@@ -189,6 +213,20 @@ export class WeatherPage {
     return `${item.type}-${item.date}`;
   }
 
+  trackByCityId(_: number, city: WeatherCityResult): string {
+    return `${city.id}-${city.name}`;
+  }
+
+  private async showToast(message: string, color: 'success' | 'danger' | 'warning' = 'success') {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 2000,
+      color,
+      position: 'bottom',
+    });
+    await toast.present();
+  }
+
   private loadWeather(city: WeatherCityResult, event?: RefresherCustomEvent): void {
     this.loading.set(true);
     this.error.set('');
@@ -198,6 +236,9 @@ export class WeatherPage {
         this.dashboard.set(dashboard);
         this.loading.set(false);
         event?.target.complete();
+        if (event) {
+          this.showToast('Donnees actualisees');
+        }
       },
       error: () => {
         this.error.set('Les donnees meteo n ont pas pu etre chargees.');

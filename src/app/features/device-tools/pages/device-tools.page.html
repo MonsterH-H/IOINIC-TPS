@@ -1,88 +1,206 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar color="primary">
+  <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
-    <ion-title>Hardware Tools</ion-title>
+    <ion-title>Outils appareil</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding" [class.scanner-content]="isScanning">
-  @if (!isScanning) {
-  <div class="tools-container">
-    
-    <!-- Flashlight Card -->
-    <ion-card class="tool-card flash-card" [class.active]="isFlashOn">
-      <ion-card-header>
-        <ion-card-title>
-          <ion-icon name="flashlight"></ion-icon>
-          Flashlight
-        </ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <p>Toggle your device's LED flash to use it as a torch.</p>
-        <ion-button expand="block" [color]="isFlashOn ? 'warning' : 'medium'" (click)="toggleFlashlight()">
-          {{ isFlashOn ? 'Turn OFF' : 'Turn ON' }}
-        </ion-button>
-      </ion-card-content>
-    </ion-card>
+<ion-content [fullscreen]="true" [class.scanner-content]="isScanning()">
+  @if (!isScanning()) {
+  <div class="page-content tools-page">
 
-    <!-- Vibration / Haptics Card -->
-    <ion-card class="tool-card haptics-card">
-      <ion-card-header>
-        <ion-card-title>
-          <ion-icon name="play-outline"></ion-icon>
-          Haptic Patterns
-        </ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <p>Test different vibration styles available on your device.</p>
-        <div class="haptic-grid">
-          <ion-button size="small" fill="outline" (click)="vibrateImpact('LIGHT')">Light</ion-button>
-          <ion-button size="small" fill="outline" (click)="vibrateImpact('MEDIUM')">Medium</ion-button>
-          <ion-button size="small" fill="outline" (click)="vibrateImpact('HEAVY')">Heavy</ion-button>
-          <ion-button size="small" color="success" (click)="vibrateNotification('SUCCESS')">Success</ion-button>
-          <ion-button size="small" color="danger" (click)="vibrateNotification('ERROR')">Error</ion-button>
-          <ion-button size="small" color="tertiary" (click)="vibrateVibrate()">Standard</ion-button>
+    <div class="tools-hero">
+      <div>
+        <span class="eyebrow">Module materiel</span>
+        <h1>Acces aux capteurs et services natifs de votre appareil.</h1>
+        <p>Lampe torche, vibrations, scanner QR/Code-barres avec historique persistant.</p>
+      </div>
+      <ion-badge>{{ isNative() ? 'Mode natif' : 'Mode web' }}</ion-badge>
+    </div>
+
+    <div class="device-info">
+      <div class="device-info__row">
+        <ion-icon name="phone-portrait-outline"></ion-icon>
+        <div>
+          <span>Plateforme</span>
+          <strong>{{ platform() }}</strong>
         </div>
-      </ion-card-content>
-    </ion-card>
+      </div>
+      @if (appInfo(); as info) {
+      <div class="device-info__row">
+        <ion-icon name="hardware-chip-outline"></ion-icon>
+        <div>
+          <span>Application</span>
+          <strong>{{ info.name }} v{{ info.version }}</strong>
+        </div>
+      </div>
+      <div class="device-info__row">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <div>
+          <span>Build</span>
+          <strong>{{ info.build }}</strong>
+        </div>
+      </div>
+      }
+    </div>
 
-    <!-- QR Code / Barcode Card -->
-    <ion-card class="tool-card scan-card">
+    <div class="tools-grid">
+      <ion-card class="tool-card flash-card" [class.active]="isFlashOn()">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="flashlight"></ion-icon>
+            Lampe torche
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>Activez le LED arriere de votre appareil pour vous eclairer.</p>
+          @if (!isFlashAvailable() && isNative()) {
+          <ion-chip color="warning">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <ion-label>Indisponible</ion-label>
+          </ion-chip>
+          }
+          <ion-button
+            expand="block"
+            [color]="isFlashOn() ? 'warning' : 'primary'"
+            [disabled]="!isFlashAvailable() && isNative()"
+            (click)="toggleFlashlight()">
+            <ion-icon slot="start" name="flashlight"></ion-icon>
+            {{ isFlashOn() ? 'Eteindre' : 'Allumer' }}
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="tool-card haptics-card">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="pulse-outline"></ion-icon>
+            Vibrations / Haptique
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>Testez les differents styles de vibration disponibles.</p>
+          <div class="haptic-grid">
+            <ion-button size="small" fill="outline" (click)="vibrateImpact('Light')">Leger</ion-button>
+            <ion-button size="small" fill="outline" (click)="vibrateImpact('Medium')">Moyen</ion-button>
+            <ion-button size="small" fill="outline" (click)="vibrateImpact('Heavy')">Lourd</ion-button>
+            <ion-button size="small" color="success" (click)="vibrateNotification('Success')">Succes</ion-button>
+            <ion-button size="small" color="warning" (click)="vibrateNotification('Warning')">Avert.</ion-button>
+            <ion-button size="small" color="danger" (click)="vibrateNotification('Error')">Erreur</ion-button>
+            <ion-button size="small" color="tertiary" (click)="vibrateStandard()">Standard</ion-button>
+          </div>
+          @if (lastHaptic()) {
+          <div class="haptic-feedback">
+            <ion-icon name="checkmark-circle"></ion-icon>
+            <span>Dernier : {{ lastHaptic() }}</span>
+          </div>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="tool-card scan-card">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="barcode-outline"></ion-icon>
+            Scanner QR / Code-barres
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (scanResult()) {
+          <div class="scan-state">
+            <div class="scan-state__head">
+              <span class="scan-label">Resultat</span>
+              @if (scanFormat()) {
+              <ion-chip color="primary">{{ scanFormat() }}</ion-chip>
+              }
+            </div>
+            <div class="result-box">{{ scanResult() }}</div>
+            <div class="result-actions">
+              <ion-button size="small" fill="outline" (click)="copyResult(scanResult())">
+                <ion-icon slot="start" name="copy-outline"></ion-icon>
+                Copier
+              </ion-button>
+              @if (isUrl(scanResult())) {
+              <ion-button size="small" fill="outline" color="secondary" (click)="openResult(scanResult())">
+                <ion-icon slot="start" name="open-outline"></ion-icon>
+                Ouvrir
+              </ion-button>
+              }
+            </div>
+          </div>
+          } @else {
+          <p>Pointez votre camera vers un QR code ou un code-barres.</p>
+          }
+          <ion-button expand="block" color="primary" (click)="startScan()">
+            <ion-icon slot="start" name="scan-outline"></ion-icon>
+            Lancer un scan
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ion-card class="history-card">
       <ion-card-header>
         <ion-card-title>
-          <ion-icon name="barcode-outline"></ion-icon>
-          Vision Scanner
+          <ion-icon name="time-outline"></ion-icon>
+          Historique des scans
+          <ion-badge color="medium">{{ scanHistory().length }}</ion-badge>
         </ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        @if (scanResult) {
-        <div class="scan-state">
-          <p class="scan-label">Result found:</p>
-          <div class="result-box">{{ scanResult }}</div>
+        @if (scanHistory().length === 0) {
+        <div class="history-empty">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          <p>Aucun scan pour le moment. Vos resultats seront sauvegardes ici.</p>
         </div>
         } @else {
-        <p>Scan any QR code or barcode using your camera.</p>
+        <div class="history-list">
+          @for (item of scanHistory(); track trackByTimestamp($index, item); let i = $index) {
+          <div class="history-row">
+            <div class="history-row__main">
+              <div class="history-row__head">
+                <ion-chip color="primary">{{ item.format }}</ion-chip>
+                <span>{{ item.timestamp | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <div class="history-value">{{ item.value }}</div>
+            </div>
+            <div class="history-row__actions">
+              <ion-button fill="clear" size="small" (click)="copyResult(item.value)">
+                <ion-icon slot="icon-only" name="copy-outline"></ion-icon>
+              </ion-button>
+              @if (isUrl(item.value)) {
+              <ion-button fill="clear" size="small" color="secondary" (click)="openResult(item.value)">
+                <ion-icon slot="icon-only" name="open-outline"></ion-icon>
+              </ion-button>
+              }
+              <ion-button fill="clear" size="small" color="danger" (click)="removeHistoryItem(i)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+          }
+        </div>
+        <div class="history-footer">
+          <ion-button fill="clear" color="danger" size="small" (click)="clearHistory()">
+            <ion-icon slot="start" name="trash-outline"></ion-icon>
+            Tout effacer
+          </ion-button>
+        </div>
         }
-        <ion-button expand="block" color="secondary" (click)="startScan()">
-          <ion-icon slot="start" name="scan-outline"></ion-icon>
-          Start Scanning
-        </ion-button>
       </ion-card-content>
     </ion-card>
-
   </div>
   }
 
-  <!-- Scanning Overlay -->
-  @if (isScanning) {
+  @if (isScanning()) {
   <div class="scanner-ui">
     <div class="scan-target"></div>
-    <div class="scan-instructions">Align QR code within the frame</div>
+    <div class="scan-instructions">Alignez le code dans le cadre</div>
     <ion-button color="danger" (click)="stopScan()" class="cancel-scan">
       <ion-icon slot="start" name="stop-circle-outline"></ion-icon>
-      Cancel Scan
+      Annuler
     </ion-button>
   </div>
   }
