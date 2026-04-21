@@ -1,0 +1,130 @@
+.tools-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.tool-card {
+  --background: rgba(var(--ion-color-step-50-rgb), 0.5);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    
+    ion-icon {
+      font-size: 1.5rem;
+      color: var(--ion-color-primary);
+    }
+  }
+
+  p {
+    color: var(--ion-color-step-600);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+}
+
+.flash-card.active {
+  --background: rgba(var(--ion-color-warning-rgb), 0.1);
+  border-color: var(--ion-color-warning);
+  transform: scale(1.02);
+  
+  ion-icon {
+    color: var(--ion-color-warning);
+    filter: drop-shadow(0 0 8px var(--ion-color-warning));
+  }
+}
+
+.haptic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.result-box {
+  background: var(--ion-color-step-150);
+  padding: 12px;
+  border-radius: 12px;
+  font-family: monospace;
+  font-size: 0.9rem;
+  word-break: break-all;
+  margin: 10px 0;
+  border: 1px dashed var(--ion-color-secondary);
+  color: var(--ion-color-secondary);
+}
+
+.scan-label {
+  font-weight: bold;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+  margin-bottom: 4px;
+}
+
+// Scanner Styles
+.scanner-active {
+  --ion-background-color: transparent !important;
+}
+
+.scanner-ui {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  pointer-events: none;
+
+  .scan-target {
+    width: 250px;
+    height: 250px;
+    border: 3px solid rgba(var(--ion-color-secondary-rgb), 0.8);
+    border-radius: 30px;
+    box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.5);
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: var(--ion-color-secondary);
+      animation: scan-line 2s infinite ease-in-out;
+      box-shadow: 0 0 10px var(--ion-color-secondary);
+    }
+  }
+
+  .scan-instructions {
+    margin-top: 30px;
+    color: white;
+    font-weight: 500;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .cancel-scan {
+    margin-top: 40px;
+    pointer-events: auto;
+  }
+}
+
+@keyframes scan-line {
+  0%, 100% { transform: translateY(-100px); opacity: 0; }
+  50% { transform: translateY(100px); opacity: 1; }
+}

@@ -50,6 +50,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/sms-message/sms-message.routes').then(m => m.SMS_MESSAGE_ROUTES),
       },
       {
+        path: 'device-tools',
+        loadChildren: () => import('./features/device-tools/device-tools.routes').then(m => m.DEVICE_TOOLS_ROUTES),
+      },
+      {
         path: '',
         loadChildren: () => import('./features/media-capture/media-capture.routes').then(m => m.MEDIA_CAPTURE_ROUTES),
       },

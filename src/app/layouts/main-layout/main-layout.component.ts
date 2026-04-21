@@ -11,6 +11,7 @@ import {
   chatbubbleEllipses,
   clipboard,
   cloudyNightOutline,
+  construct,
   documentText,
   documentTextOutline,
   dice,
@@ -26,6 +27,8 @@ import {
   rainyOutline,
   swapHorizontal,
   swapHorizontalOutline,
+  constructOutline,
+  hardwareChipOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -51,6 +54,7 @@ export class MainLayoutComponent {
     { title: 'Maps Premium', url: '/maps', icon: 'map' },
     { title: 'Messages Premium', url: '/sms-message', icon: 'mail' },
     { title: 'Mediatheque', url: '/media-capture', icon: 'images' },
+    { title: 'Outils Hardware', url: '/device-tools', icon: 'construct' },
   ];
 
   constructor() {
@@ -77,6 +81,8 @@ export class MainLayoutComponent {
       rainyOutline,
       swapHorizontal,
       swapHorizontalOutline,
+      construct,
+      constructOutline
     });
   }
 
