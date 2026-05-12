@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -37,6 +37,7 @@ import { closeCircleOutline, sparklesOutline, timeOutline } from 'ionicons/icons
     IonTitle,
     IonToolbar,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CalculatorPage {
   display = '0';

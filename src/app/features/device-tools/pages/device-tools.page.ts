@@ -1,10 +1,10 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons,
   IonBackButton, IonCard, IonCardHeader, IonCardTitle,
   IonCardContent, IonButton, IonIcon, IonBadge, IonChip,
-  IonLabel, AlertController, ToastController
+  IonLabel, IonMenuButton, AlertController, ToastController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -37,8 +37,10 @@ interface ScanRecord {
     CommonModule, DatePipe,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonButtons, IonBackButton, IonCard, IonCardHeader, IonCardTitle,
-    IonCardContent, IonButton, IonIcon, IonBadge, IonChip, IonLabel
-  ]
+    IonMenuButton
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+
 })
 export class DeviceToolsPage implements OnInit, OnDestroy {
   private readonly historyKey = 'mestps-scan-history';

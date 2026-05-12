@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
   IonBackButton,
@@ -21,7 +22,10 @@ import {
   IonTextarea,
   IonTitle,
   IonToolbar,
+  IonModal,
+  IonMenuButton,
 } from '@ionic/angular/standalone';
+import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import { addIcons } from 'ionicons';
 import {
   cameraOutline,
@@ -31,6 +35,7 @@ import {
   filmOutline,
   keyOutline,
   printOutline,
+  qrCodeOutline,
   receiptOutline,
   scanOutline,
   sparklesOutline,
@@ -66,12 +71,15 @@ type MediaKind = 'image' | 'video';
     IonTextarea,
     IonTitle,
     IonToolbar,
+    IonMenuButton,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './scan.page.html',
   styleUrls: ['./scan.page.scss'],
 })
-export class ScanPage {
+export class ScanPage implements OnInit {
   private readonly scanAiService = inject(ScanAiService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly apiKey = signal(this.scanAiService.getSavedApiKey());
   readonly mediaKind = signal<MediaKind>('image');
@@ -85,6 +93,7 @@ export class ScanPage {
   readonly ocrText = signal('');
   readonly generatedDocument = signal('');
   readonly lastModels = signal<{ ocr: string; generation: string } | null>(null);
+  readonly isScanning = signal(false);
 
   readonly canAnalyze = computed(
     () => Boolean(this.apiKey().trim()) && Boolean(this.selectedFile()) && !this.loading(),
@@ -99,10 +108,59 @@ export class ScanPage {
       filmOutline,
       keyOutline,
       printOutline,
+      qrCodeOutline,
       receiptOutline,
       scanOutline,
       sparklesOutline,
     });
+  }
+
+  ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      if (params['mode'] === 'qr') {
+        setTimeout(() => this.scanQrCode(), 500);
+      }
+    });
+  }
+
+  async scanQrCode(): Promise<void> {
+    try {
+      const isSupported = await BarcodeScanner.isSupported();
+      if (!isSupported.supported) {
+        this.error.set('Le scanner n est pas supporte sur ce peripherique.');
+        return;
+      }
+
+      const { camera } = await BarcodeScanner.requestPermissions();
+      if (camera !== 'granted' && camera !== 'limited') {
+        this.error.set('Permission camera refusee.');
+        return;
+      }
+
+      this.isScanning.set(true);
+      document.body.classList.add('barcode-scanner-active');
+
+      const { barcodes } = await BarcodeScanner.scan({
+        formats: [BarcodeFormat.QrCode],
+      });
+
+      this.stopScan();
+
+      if (barcodes.length > 0) {
+        const val = barcodes[0].rawValue;
+        this.ocrText.set(`[QR Code] Contenu extrait :\n${val}`);
+        this.generatedDocument.set(`L application a detecte un QR Code contenant : ${val}. Vous pouvez copier ou exporter ce resultat.`);
+      }
+    } catch (e: any) {
+      this.stopScan();
+      this.error.set('Echec du scan QR: ' + (e.message || 'Erreur inconnue'));
+    }
+  }
+
+  stopScan(): void {
+    this.isScanning.set(false);
+    document.body.classList.remove('barcode-scanner-active');
+    BarcodeScanner.stopScan();
   }
 
   onApiKeyChange(value: string | number | null | undefined): void {
@@ -241,25 +299,25 @@ export class ScanPage {
     const analysis$ =
       this.mediaKind() === 'video'
         ? this.scanAiService.analyzeVideo({
-            apiKey,
-            file,
-            kind: this.scanKind(),
-            extraInstructions: this.extraInstructions(),
-          })
+          apiKey,
+          file,
+          kind: this.scanKind(),
+          extraInstructions: this.extraInstructions(),
+        })
         : this.scanAiService.analyzeImage({
-            apiKey,
-            file,
-            kind: this.scanKind(),
-            extraInstructions: this.extraInstructions(),
-          });
+          apiKey,
+          file,
+          kind: this.scanKind(),
+          extraInstructions: this.extraInstructions(),
+        });
 
     analysis$.subscribe({
       next: (result) => {
         this.ocrText.set(
           result.ocrText ||
-            (this.mediaKind() === 'video'
-              ? 'Aucune observation exploitable detectee.'
-              : 'Aucun texte OCR exploitable detecte.'),
+          (this.mediaKind() === 'video'
+            ? 'Aucune observation exploitable detectee.'
+            : 'Aucun texte OCR exploitable detecte.'),
         );
         this.generatedDocument.set(result.generatedDocument || 'Aucune redaction retournee par le modele.');
         this.lastModels.set({

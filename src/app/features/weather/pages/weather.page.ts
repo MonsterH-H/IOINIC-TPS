@@ -23,6 +23,7 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
+  IonMenuButton,
   RefresherCustomEvent,
   ToastController,
 } from '@ionic/angular/standalone';
@@ -77,6 +78,7 @@ import { environment } from '../../../../environments/environment';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    IonMenuButton,
   ],
   templateUrl: './weather.page.html',
   styleUrls: ['./weather.page.scss'],

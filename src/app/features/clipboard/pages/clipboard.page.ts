@@ -14,6 +14,7 @@ import {
   IonInput,
   IonItem,
   IonLabel,
+  IonMenuButton,
   IonTextarea,
   IonTitle,
   IonToolbar,
@@ -23,7 +24,7 @@ import { addIcons } from 'ionicons';
 import { clipboardOutline, copyOutline, documentTextOutline, trashOutline } from 'ionicons/icons';
 
 @Component({
-  selector: 'app-clidboard',
+  selector: 'app-clipboard',
   standalone: true,
   imports: [
     CommonModule,
@@ -39,15 +40,16 @@ import { clipboardOutline, copyOutline, documentTextOutline, trashOutline } from
     IonIcon,
     IonItem,
     IonLabel,
+    IonMenuButton,
     IonTextarea,
     IonTitle,
     IonToolbar,
     IonText,
   ],
-  templateUrl: './clidboard.page.html',
-  styleUrls: ['./clidboard.page.scss'],
+  templateUrl: './clipboard.page.html',
+  styleUrls: ['./clipboard.page.scss'],
 })
-export class ClidboardPage {
+export class ClipboardPage {
   readonly copyOutline = copyOutline;
   readonly documentTextOutline = documentTextOutline;
   readonly trashOutline = trashOutline;

@@ -38,8 +38,8 @@ export const routes: Routes = [
         loadChildren: () => import('./features/chatbot/chatbot.routes').then(m => m.CHATBOT_ROUTES),
       },
       {
-        path: 'clidboard',
-        loadChildren: () => import('./features/clidboard/clidboard.routes').then(m => m.CLIDBOARD_ROUTES),
+        path: 'clipboard',
+        loadChildren: () => import('./features/clipboard/clipboard.routes').then(m => m.CLIPBOARD_ROUTES),
       },
       {
         path: 'maps',
@@ -54,8 +54,12 @@ export const routes: Routes = [
         loadChildren: () => import('./features/device-tools/device-tools.routes').then(m => m.DEVICE_TOOLS_ROUTES),
       },
       {
-        path: '',
+        path: 'media-capture',
         loadChildren: () => import('./features/media-capture/media-capture.routes').then(m => m.MEDIA_CAPTURE_ROUTES),
+      },
+      {
+        path: 'audio',
+        loadComponent: () => import('./features/audio/pages/audio/audio.page').then(m => m.AudioPage),
       },
       {
         path: '',

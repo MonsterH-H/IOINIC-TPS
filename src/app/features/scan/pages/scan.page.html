@@ -1,6 +1,7 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
+      <ion-menu-button menu="main-menu" auto-hide="false"></ion-menu-button>
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
     <ion-title>Scan intelligent</ion-title>
@@ -128,9 +129,13 @@
           </ion-item>
 
           <div class="action-row">
+            <ion-button expand="block" (click)="scanQrCode()" color="secondary">
+              <ion-icon slot="start" name="qr-code-outline"></ion-icon>
+              Scanner un QR Code
+            </ion-button>
             <ion-button expand="block" [disabled]="!canAnalyze()" (click)="analyze()">
               <ion-icon slot="start" name="sparkles-outline"></ion-icon>
-              {{ mediaKind() === 'video' ? 'Lancer analyse video' : 'Lancer OCR + generation' }}
+              {{ mediaKind() === 'video' ? 'Analyse video' : 'OCR + IA' }}
             </ion-button>
             <ion-button
               expand="block"
@@ -139,7 +144,7 @@
               [disabled]="loading() || (!generatedDocument() && !ocrText())"
               (click)="exportPdf()">
               <ion-icon slot="start" name="download-outline"></ion-icon>
-              Exporter PDF
+              Export PDF
             </ion-button>
           </div>
         </ion-card-content>
@@ -243,3 +248,12 @@
     </div>
   </div>
 </ion-content>
+
+<div class="scanner-ui-overlay" *ngIf="isScanning()">
+  <div class="scanner-box"></div>
+  <div class="scanner-footer">
+    <ion-button (click)="stopScan()" color="light" fill="solid">
+      Annuler le scan
+    </ion-button>
+  </div>
+</div>

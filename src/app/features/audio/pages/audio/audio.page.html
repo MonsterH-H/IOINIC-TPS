@@ -1,0 +1,55 @@
+<ion-header class="header ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button menu="main-menu" auto-hide="false"></ion-menu-button>
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Audio Studio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bg">
+
+  <div class="container">
+
+    <!-- STATUS -->
+    <div class="status-card">
+      <div class="dot" [class.recording]="status==='recording'"></div>
+      <p>{{ statusLabel }}</p>
+    </div>
+
+    <!-- BIG RECORD BUTTON -->
+    <div class="record-wrapper">
+
+      <button class="record-btn"
+              [class.active]="status==='recording'"
+              (click)="startRecording()">
+
+        <span class="pulse"></span>
+        🎙
+
+      </button>
+
+    </div>
+
+    <!-- CONTROL -->
+    <div class="controls">
+
+      <button (click)="pause()" class="btn warn">Pause</button>
+      <button (click)="resume()" class="btn blue">Resume</button>
+      <button (click)="stop()" class="btn dark">Stop</button>
+
+    </div>
+
+    <!-- AUDIO PLAYER -->
+    <div class="player" *ngIf="audioUrl">
+
+      <audio [src]="audioUrl" controls></audio>
+
+      <button class="play-btn" (click)="play()">▶ Play</button>
+
+    </div>
+
+  </div>
+
+</ion-content>

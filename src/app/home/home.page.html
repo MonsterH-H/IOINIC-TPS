@@ -1,10 +1,13 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
+      <ion-menu-button menu="main-menu"></ion-menu-button>
     </ion-buttons>
     <ion-title>Mes TP</ion-title>
     <ion-buttons slot="end">
+      <ion-button fill="clear" routerLink="/scan">
+        <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+      </ion-button>
       <ion-button fill="clear" (click)="refreshDashboard()">
         <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
       </ion-button>
@@ -25,16 +28,16 @@
           <ion-label>Semestre organise</ion-label>
         </ion-chip>
 
-        <h1>Un espace propre pour gerer les TP actuels et preparer les prochains.</h1>
+        <h1>Tous les TP existants sont regroupes ici, avec un acces clair sur mobile.</h1>
         <p>
-          Tableau de bord minimaliste, navigation rapide, suivi de progression et meteo connectee
-          en temps reel pour enrichir l application.
+          Chaque carte affiche le module, l etat, l avancement et un acces direct.
+          Les TP inexistants ont ete retires pour garder un accueil propre.
         </p>
 
         <div class="hero-actions">
           <ion-button routerLink="/notes">Ouvrir un TP</ion-button>
-          <ion-button fill="outline" color="dark" (click)="setFilter('a-venir')">
-            Voir les futurs TP
+          <ion-button fill="outline" color="dark" (click)="setFilter('tous')">
+            Voir tous les TP
           </ion-button>
         </div>
       </div>
@@ -137,7 +140,6 @@
               <span class="eyebrow">Organisation</span>
               <h2>Blocs de travail</h2>
             </div>
-            <ion-button fill="clear" size="small">Structuration</ion-button>
           </div>
 
           <div class="module-list">
@@ -147,7 +149,7 @@
               </div>
               <div>
                 <strong>{{ module.name }}</strong>
-                <span>{{ module.count }} espaces relies</span>
+                <span>{{ module.count }} TP relies</span>
               </div>
             </div>
           </div>
@@ -159,26 +161,21 @@
       <div class="section-heading section-heading--spaced">
         <div>
           <span class="eyebrow">Catalogue</span>
-          <h2>TP presents et futurs</h2>
+          <h2>Tous les TP disponibles</h2>
         </div>
-        <ion-segment [value]="activeFilter()" (ionChange)="setFilter($any($event.detail.value))">
-          <ion-segment-button value="tous">
-            <ion-label>Tous</ion-label>
-          </ion-segment-button>
-          <ion-segment-button value="en-cours">
-            <ion-label>En cours</ion-label>
-          </ion-segment-button>
-          <ion-segment-button value="a-venir">
-            <ion-label>A venir</ion-label>
-          </ion-segment-button>
-        </ion-segment>
+
+        <div class="featured-meta">
+          <ion-chip (click)="setFilter('tous')" [outline]="activeFilter() !== 'tous'">Tous</ion-chip>
+          <ion-chip (click)="setFilter('disponible')" [outline]="activeFilter() !== 'disponible'">Disponibles</ion-chip>
+          <ion-chip (click)="setFilter('en-cours')" [outline]="activeFilter() !== 'en-cours'">En cours</ion-chip>
+        </div>
       </div>
 
       <div class="tp-grid">
         <ion-card *ngFor="let tp of filteredTps(); trackBy: trackByTp" class="tp-card">
           <ion-card-content>
             <div class="tp-card__header">
-              <ion-badge [color]="tp.status === 'a-venir' ? 'warning' : tp.status === 'en-cours' ? 'primary' : 'success'">
+              <ion-badge [color]="tp.status === 'en-cours' ? 'primary' : 'success'">
                 {{ getStatusLabel(tp.status) }}
               </ion-badge>
               <span>{{ tp.duration }}</span>
@@ -204,14 +201,9 @@
                 <ion-chip *ngFor="let tag of tp.tags | slice:0:2">{{ tag }}</ion-chip>
               </div>
 
-              <ion-button *ngIf="canOpenTp(tp)" [routerLink]="tp.route" fill="clear">
+              <ion-button *ngIf="canOpenTp(tp)" [routerLink]="tp.route" [queryParams]="tp.queryParams || {}" fill="clear">
                 Ouvrir
                 <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
-              </ion-button>
-
-              <ion-button *ngIf="!canOpenTp(tp)" fill="clear" disabled>
-                Bientot
-                <ion-icon slot="end" name="time-outline"></ion-icon>
               </ion-button>
             </div>
           </ion-card-content>

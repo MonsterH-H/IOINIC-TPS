@@ -1,0 +1,108 @@
+.bg {
+  --background: #0f1115;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  gap: 25px;
+}
+
+/* STATUS CARD */
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.06);
+  padding: 10px 16px;
+  border-radius: 14px;
+  color: #fff;
+  backdrop-filter: blur(10px);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: gray;
+}
+
+.dot.recording {
+  background: red;
+  box-shadow: 0 0 10px red;
+}
+
+/* RECORD BUTTON */
+.record-wrapper {
+  margin-top: 20px;
+}
+
+.record-btn {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: none;
+  font-size: 40px;
+  background: #1f232b;
+  color: white;
+  position: relative;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.record-btn.active {
+  background: #ff2d55;
+  box-shadow: 0 0 25px #ff2d55;
+}
+
+/* PULSE EFFECT */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* CONTROLS */
+.controls {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  color: white;
+  font-weight: 600;
+}
+
+.warn { background: #ff9f0a; }
+.blue { background: #0a84ff; }
+.dark { background: #2c2c2c; }
+
+/* PLAYER */
+.player {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  padding: 15px;
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.play-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  background: #30d158;
+  color: white;
+  border: none;
+}

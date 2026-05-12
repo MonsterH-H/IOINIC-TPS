@@ -10,6 +10,7 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
+  IonMenuButton,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
@@ -43,6 +44,7 @@ import {
     IonContent,
     IonHeader,
     IonIcon,
+    IonMenuButton,
     IonTitle,
     IonToolbar,
   ],

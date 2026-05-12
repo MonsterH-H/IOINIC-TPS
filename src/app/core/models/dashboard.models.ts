@@ -6,6 +6,7 @@ export interface TpItem {
   module: string;
   description: string;
   route?: string;
+  queryParams?: Record<string, string>;
   status: TpStatus;
   progress: number;
   dueLabel: string;

@@ -1,0 +1,9 @@
+- [x] Corriger `tsconfig.json` (`ignoreDeprecations` en string valide)
+- [x] Corriger `src/app/features/audio/pages/audio/audio.page.ts` (standalone + imports Angular/Ionic)
+- [x] Corriger l'ordre des routes dans `src/app/app.routes.ts` (route `audio` avant wildcard `**`)
+- [x] Renforcer configuration du menu (`menuId="main-menu"`, `contentId="main-content"`)
+- [x] Afficher tous les TP sur l'accueil (suppression du filtre segment dans la grille)
+- [x] Corriger la route du TP Clipboard (`/clipboard`)
+- [ ] Vérifier d'autres composants/pages standalone pour imports manquants
+- [ ] Lancer `ionic serve` pour valider le build
+- [ ] Valider affichage du menu sur mobile (route home + ouverture menu)

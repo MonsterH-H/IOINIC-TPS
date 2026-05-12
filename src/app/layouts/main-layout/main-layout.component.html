@@ -1,9 +1,10 @@
 <ion-split-pane contentId="main-content" when="lg">
-  <ion-menu contentId="main-content" type="overlay">
+  <ion-menu menuId="main-menu" contentId="main-content" type="overlay" side="start">
     <ion-content>
       <div class="menu-shell">
         <div class="menu-header">
           <div class="brand-mark">TP</div>
+
           <div>
             <h2>Mes TP</h2>
             <p>Organisation du semestre</p>
@@ -11,31 +12,45 @@
         </div>
 
         <ion-list lines="none" class="menu-list">
-          <ion-list-header>Navigation</ion-list-header>
+          <ion-list-header>
+            Navigation
+          </ion-list-header>
+
           @for (p of appPages; track p.title) {
-          <ion-menu-toggle auto-hide="false">
-            <ion-item [routerLink]="p.url" routerDirection="forward" [class.active]="isActive(p.url)" detail="false">
-              <ion-icon slot="start" [name]="isActive(p.url) ? p.icon : p.icon + '-outline'"></ion-icon>
-              <ion-label>{{ p.title }}</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
+            <ion-menu-toggle auto-hide="false">
+              <ion-item
+                [routerLink]="p.url"
+                [queryParams]="p.queryParams || {}"
+                routerDirection="forward"
+                [class.active]="isActive(p.url)"
+                detail="false">
+                <ion-icon
+                  slot="start"
+                  [name]="isActive(p.url) ? p.icon : p.icon + '-outline'">
+                </ion-icon>
+
+                <ion-label>{{ p.title }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
           }
         </ion-list>
-
-
 
         <div class="menu-card">
           <div class="menu-card__icon">
             <ion-icon name="cloudy-night-outline"></ion-icon>
           </div>
-          <strong>Dashboard premium</strong>
-          <p>Base propre pour presenter les TP existants et ceux a venir.</p>
+
+          <strong>Tableau de bord TP</strong>
+
+          <p>
+            Navigation claire, acces rapide et affichage propre sur mobile.
+          </p>
         </div>
       </div>
     </ion-content>
   </ion-menu>
 
-  <div class="ion-page layout-page" id="main-content">
+  <div class="ion-page" id="main-content">
     <ion-router-outlet></ion-router-outlet>
   </div>
 </ion-split-pane>
